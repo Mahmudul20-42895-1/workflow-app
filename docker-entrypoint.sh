@@ -4,6 +4,10 @@ set -e
 PORT="${PORT:-10000}"
 sed -ri "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
 sed -ri "s/:80>/:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+grep -q "LimitRequestFieldSize" /etc/apache2/apache2.conf || echo "LimitRequestFieldSize 32768" >> /etc/apache2/apache2.conf
+
+# Use file sessions (tiny cookie, 0ms speed, avoids Apache 400 on iPhone Safari)
+export SESSION_DRIVER=file
 
 mkdir -p /var/www/html/storage/framework/sessions \
          /var/www/html/storage/framework/views \
