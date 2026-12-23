@@ -809,7 +809,7 @@
     <div class="settings-toast" id="setToast" role="status"></div>
 
     @push('scripts')
-    <script src="{{ asset('photo-cropper.js') }}"></script>
+    <script src="{{ asset('photo-cropper.js') }}?v=20261223"></script>
     <script>
         (function() {
             const $ = id => document.getElementById(id);
