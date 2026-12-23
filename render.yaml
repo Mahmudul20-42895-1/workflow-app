@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: workflow-app
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: WorkFlow
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database

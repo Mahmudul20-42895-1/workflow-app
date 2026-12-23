@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harbor Notepad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Anek+Bangla:wght@400;500;600&family=Tiro+Bangla:ital@0;1&family=Plus+Jakarta+Sans:wght@400;600;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Caveat:wght@500;600&family=Dancing+Script:wght@500;600;700&display=swap">
+<style>
+:root{--desk:#e8ebea;--paper:#fff;--ink:#2c3a38;--rule:#d3d8d8;--muted:#6b7b78;--btn:#2f6f6a;--btnText:#fff;--shadow:rgba(40,50,50,.28);--lh:33px;--harbor-font:'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--desk:#1b2423;--paper:#26312f;--ink:#e6efed;--rule:#3d4d4a;--muted:#93a6a2;--btn:#6fb7ae;--btnText:#10201e;--shadow:rgba(0,0,0,.55);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#1b2423;--paper:#26312f;--ink:#e6efed;--rule:#3d4d4a;--muted:#93a6a2;--btn:#6fb7ae;--btnText:#10201e;--shadow:rgba(0,0,0,.55);color-scheme:dark}}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:64px 16px 86px}
+.sheet{font-family:var(--harbor-font)}
+.harbor-font-btn{position:fixed;top:14px;right:14px;z-index:90;height:38px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(15,23,42,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 12px/1 system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .14s ease}
+.harbor-font-btn:active{transform:scale(.94)}
+.pad{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+.sheet{background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.04),0 8px 26px var(--shadow);overflow:hidden}
+.sheet svg{display:block;width:100%;height:auto}
+textarea{display:block;width:100%;height:calc(var(--lh)*17 + 8px);resize:none;overflow:hidden;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px;line-height:var(--lh);
+padding:8px 12% 0;background-color:transparent;
+background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px),var(--rule) var(--lh));background-origin:content-box;background-clip:content-box;background-repeat:repeat-y}
+textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
+textarea::placeholder{color:var(--muted)}
+.bar{position:fixed;left:16px;right:16px;bottom:14px;max-width:360px;margin:0 auto;z-index:85;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.06)}
+:root[data-theme="dark"] .bar{background:rgba(30,41,39,.92);border-color:rgba(255,255,255,.10)}
+.count{flex:1;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:15px;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;background:var(--btn);color:var(--btnText)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+#clear{font-size:12px;padding:7px 14px}
+button:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.cloud{animation:cloudmove 80s linear infinite}
+@keyframes cloudmove{from{transform:translateX(-90px)}to{transform:translateX(490px)}}
+.fly{animation:fly 30s linear infinite}
+@keyframes fly{0%{transform:translate(-40px,0)}25%{transform:translate(95px,-7px)}50%{transform:translate(230px,4px)}75%{transform:translate(340px,-6px)}100%{transform:translate(460px,0)}}
+.flap{animation:flap .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+.drift{animation:sway 20s ease-in-out infinite alternate;--x:16px}
+.d1{--x:10px}.d2{--x:7px;animation-duration:24s}.d3{--x:6px;animation-duration:22s}.d4{--x:6px;animation-duration:28s}
+@keyframes sway{from{transform:translateX(calc(var(--x) * -1))}to{transform:translateX(var(--x))}}
+.bob{animation:bob 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{from{transform:translateY(-1px) rotate(-.8deg)}to{transform:translateY(1.6px) rotate(.8deg)}}
+.flow1{stroke-dasharray:10 16;animation:flow1 9s linear infinite}
+.flow2{stroke-dasharray:8 14;animation:flow2 13s linear infinite}
+@keyframes flow1{to{stroke-dashoffset:-26}}
+@keyframes flow2{to{stroke-dashoffset:-22}}
+.sun{animation:sunset 60s ease-in-out infinite}
+@keyframes sunset{0%,24%{transform:translateY(0)}44%,84%{transform:translateY(36px)}98%,100%{transform:translateY(0)}}
+.refl{animation:refl 60s ease-in-out infinite}
+@keyframes refl{0%,24%{opacity:.75}40%,86%{opacity:0}100%{opacity:.75}}
+.dusk{opacity:0;animation:dusk 60s ease-in-out infinite}
+@keyframes dusk{0%,22%{opacity:0}34%{opacity:.25}46%{opacity:0}78%{opacity:0}88%{opacity:.2}98%,100%{opacity:0}}
+.night{opacity:0;animation:nightov 60s ease-in-out infinite}
+@keyframes nightov{0%,28%{opacity:0}48%,82%{opacity:.6}98%,100%{opacity:0}}
+.stars,.moonw,.lamp,.lit{opacity:0;animation:nightin 60s ease-in-out infinite}
+@property --amp{syntax:"<angle>";inherits:true;initial-value:0deg}
+.sheet svg{animation:ampcycle 60s ease-in-out infinite}
+@keyframes ampcycle{0%,28%{--amp:0deg}48%,82%{--amp:2deg}98%,100%{--amp:0deg}}
+.tree{animation:treesway 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes treesway{from{transform:skewX(calc(var(--amp) * -1))}to{transform:skewX(var(--amp))}}
+@keyframes nightin{0%,32%{opacity:0}48%,82%{opacity:1}96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cloud,.fly,.flap,.drift,.bob,.flow1,.flow2,.sun,.refl,.dusk,.night,.stars,.moonw,.lamp,.lit,.tree,.sheet svg{animation:none}}
+</style>
+</head>
+<body>
+<main class="pad">
+<div class="sheet">
+<svg viewBox="0 0 400 178" role="img" aria-label="Harbor with lighthouse, rocky headland, boat, sunset and pine trees">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6e1"/><stop offset="1" stop-color="#e2f1ec"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dbcb4"/><stop offset="1" stop-color="#6c9f9c"/></linearGradient>
+<symbol id="pine" viewBox="0 0 20 40"><path d="M10 0L15 11H12.5L17.5 21H14L20 34H11V40H9V34H0L6 21H2.5L7.5 11H5Z" fill="currentColor"/></symbol>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .15 0 0 0 0 .2 0 0 0 0 .2 1.3 0 0 0 -.5"/></filter>
+<clipPath id="frame"><rect width="400" height="178"/></clipPath><clipPath id="skyclip"><rect width="400" height="80"/></clipPath><radialGradient id="halo"><stop offset=".3" stop-color="#f4f1d8" stop-opacity=".35"/><stop offset="1" stop-color="#f4f1d8" stop-opacity="0"/></radialGradient><radialGradient id="moonface" cx=".38" cy=".34" r=".85"><stop offset="0" stop-color="#fffcea"/><stop offset=".6" stop-color="#ebe6c6"/><stop offset="1" stop-color="#c9c5a6"/></radialGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="400" height="84" fill="url(#sky)"/>
+<g fill="#fff" opacity=".8"><g transform="translate(0 22)"><g class="cloud" style="animation-delay:-10s"><ellipse rx="24" ry="5"/><ellipse cx="-10" cy="-4" rx="11" ry="6"/><ellipse cx="8" cy="-6" rx="13" ry="7"/></g></g><g transform="translate(0 46)"><g class="cloud" style="animation-duration:100s;animation-delay:-60s"><ellipse rx="20" ry="4"/><ellipse cx="-8" cy="-3" rx="9" ry="5"/><ellipse cx="7" cy="-5" rx="11" ry="6"/></g></g><g transform="translate(0 10)"><g class="cloud" style="animation-duration:120s;animation-delay:-95s"><ellipse rx="18" ry="4"/><ellipse cx="-6" cy="-3" rx="9" ry="5"/><ellipse cx="8" cy="-4" rx="10" ry="5"/></g></g></g>
+<rect y="80" width="400" height="98" fill="url(#sea)"/>
+<!-- sun -->
+<g clip-path="url(#skyclip)"><g class="sun"><path d="M196 80a13 13 0 0 1 26 0z" fill="#f09a2e"/>
+<path d="M186 74h-8M246 74h-8M191 64l-5-5M227 64l5-5M209 58v-7" stroke="#f3b25e" stroke-width="1.6" stroke-linecap="round"/></g></g>
+<g class="refl"><path d="M196 86h26M200 91h18M203 96h12" stroke="#e8a04e" stroke-width="2" stroke-linecap="round"/></g>
+<!-- far hills -->
+<path d="M242 80Q270 62 310 58Q350 44 400 34V118Q356 112 322 104Q290 96 242 80Z" fill="#43695a"/>
+<path d="M248 76Q292 58 342 48T402 34" stroke="#37604f" stroke-width="11" stroke-dasharray="0 7" stroke-linecap="round" fill="none"/>
+<path d="M272 80Q306 70 350 62T402 50" stroke="#2f5342" stroke-width="12" stroke-dasharray="0 8" stroke-linecap="round" fill="none"/>
+<g class="tree" style="animation-delay:-0.5s" color="#3a6350"><use href="#pine" x="282" y="64" width="12" height="28"/><use href="#pine" x="298" y="63" width="14" height="32"/></g><g class="tree" style="animation-delay:-1.5s" color="#1f4435"><use href="#pine" x="322" y="12" width="18" height="42"/><use href="#pine" x="354" y="44" width="18" height="48"/><use href="#pine" x="378" y="6" width="16" height="48"/><use href="#pine" x="338" y="58" width="13" height="34"/><use href="#pine" x="370" y="56" width="13" height="38"/><use href="#pine" x="304" y="44" width="12" height="30"/></g>
+<!-- water texture -->
+<g class="flow1" stroke="#acd5ce" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M236 92h40M290 108h34M214 112h30M268 124h40M300 140h30M240 148h46M186 98h22M280 100h20"/></g>
+<g class="flow2" stroke="#5c918d" stroke-width="1.6" stroke-linecap="round" opacity=".7"><path d="M184 146h44M222 160h30M262 150h34M200 126h26M300 120h20"/></g>
+<!-- left land + lighthouse -->
+<path d="M0 36V96Q36 62 84 58Q112 54 120 68Q130 78 126 84L60 92 0 110Z" fill="#52805d"/>
+<path d="M0 44Q30 38 60 48Q84 50 110 56Q90 52 60 56Q24 56 0 70Z" fill="#6c9d6d"/>
+<g class="tree" style="animation-delay:-1s" color="#2c5844"><use href="#pine" x="32" y="2" width="26" height="58"/></g>
+<rect x="8" y="30" width="56" height="14" fill="#f6f4ee"/><path d="M3 30L14 20H58L69 30Z" fill="#ad4430"/><rect x="62" y="34" width="16" height="12" fill="#f6f4ee"/><path d="M60 34L70 28L80 34Z" fill="#ad4430"/>
+<path d="M93 56L95 16H103L105 56Z" fill="#f6f4ee"/><path d="M99 16H103L105 56H99Z" fill="#dcdad2"/><rect x="91" y="13" width="16" height="4" fill="#3a4747"/><rect x="95" y="6" width="8" height="7" fill="#5b6f73"/><path d="M93 6L99 0L105 6Z" fill="#ad4430"/>
+<!-- rocky headland -->
+<path d="M0 98Q38 72 88 72Q120 72 136 86Q152 94 170 106Q182 114 174 124Q158 128 146 138Q130 142 120 154Q100 160 92 170L40 178H0Z" fill="#c4907f"/>
+<path d="M0 100Q38 78 88 76Q116 76 130 86Q96 84 66 88Q30 90 0 112Z" fill="#dcae9b"/>
+<path d="M0 134Q40 124 72 132Q104 122 134 134Q148 124 162 116L174 124Q158 128 146 138Q130 142 120 154Q100 160 92 170L40 178H0Z" fill="#9b7b7a" opacity=".85"/>
+<g fill="none" stroke-linecap="round"><path d="M0 108Q50 94 100 104T168 114M0 120Q40 110 90 118T150 128M0 148Q50 140 100 150M14 164Q60 156 96 164" stroke="#a5766a" stroke-width="1.4"/><path d="M6 114Q50 102 96 110M20 142Q60 134 104 144M40 158Q70 152 100 158" stroke="#e5bdab" stroke-width="1.2"/></g>
+
+
+<g class="tree" style="animation-delay:-2s" color="#2c5844"><use href="#pine" x="8" y="76" width="26" height="66"/><use href="#pine" x="30" y="100" width="20" height="50"/></g>
+<g class="drift d1"><g class="bob">
+<path d="M222 100V86" stroke="#33423f" stroke-width="2"/><path d="M222 86l8 2-8 3z" fill="#ad4430"/>
+<rect x="203" y="100" width="38" height="5" fill="#8a4b32"/><rect x="206" y="105" width="32" height="13" fill="#f3f0e6"/><rect x="212" y="108" width="5" height="5" fill="#6a8f95"/><rect x="224" y="108" width="5" height="5" fill="#6a8f95"/>
+<path d="M180 118H262L254 132H190Z" fill="#c4552f"/><rect x="180" y="116" width="82" height="3" fill="#f3f0e6"/>
+<path d="M190 138H256M200 143H248" stroke="#5c918d" stroke-width="2" stroke-linecap="round"/><path d="M168 134H192M252 134H278" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+<g class="lit"><rect x="212" y="108" width="5" height="5" fill="#ffd66b"/><rect x="224" y="108" width="5" height="5" fill="#ffd66b"/></g></g></g>
+<g class="drift d2"><g class="bob"><path d="M266 95L272 109H262Z" fill="#fff"/><path d="M259 110H275L272 114H262Z" fill="#33423f"/></g></g>
+<g class="drift d3"><g class="bob"><path d="M258 150H286L282 157H262Z" fill="#d0602f"/><rect x="268" y="144" width="10" height="6" fill="#f3f0e6"/><path d="M256 160h34" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g></g>
+<g class="drift d4"><g class="bob"><path d="M212 160H242L236 167H218Z" fill="#fff"/><path d="M206 169h42" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></g></g>
+<path d="M400 116Q356 112 322 126Q296 140 286 178H400Z" fill="#34614c"/>
+<g class="tree" style="animation-delay:-2.5s" color="#1f4435"><use href="#pine" x="372" y="82" width="42" height="100"/><use href="#pine" x="340" y="104" width="36" height="80"/></g>
+<g class="tree" style="animation-delay:-0.8s" color="#28513f"><use href="#pine" x="312" y="118" width="30" height="62"/></g>
+<g class="tree" style="animation-delay:-3s" color="#1b3d2f"><use href="#pine" x="298" y="136" width="24" height="44"/></g>
+<!-- gulls -->
+<g stroke="#4a5b58" stroke-width="1.5" fill="none" stroke-linecap="round"><g transform="translate(0 24)"><g class="fly"><path class="flap" d="M0 0q4-6 8 0q4-6 8 0"/></g></g><g transform="translate(0 38)"><g class="fly" style="animation-duration:38s;animation-delay:-12s"><path class="flap" style="animation-duration:.8s" d="M0 0q3-5 6 0q3-5 6 0"/></g></g><g transform="translate(0 30)"><g class="fly" style="animation-duration:44s;animation-delay:-26s"><path class="flap" style="animation-duration:.6s" d="M0 0q3-5 6 0q3-5 6 0"/></g></g></g>
+<rect class="dusk" width="400" height="178" fill="#e8864a"/><rect class="night" width="400" height="178" fill="#0d1d38"/><g class="stars" fill="#fff"><circle cx="240" cy="14" r="1"/><circle cx="330" cy="20" r="1.2"/><circle cx="372" cy="10" r="1"/><circle cx="170" cy="22" r="1"/><circle cx="135" cy="42" r="1"/><circle cx="270" cy="42" r=".9"/><circle cx="200" cy="10" r="1.1"/></g><g class="moonw"><circle cx="300" cy="26" r="24" fill="url(#halo)"/><circle cx="300" cy="26" r="10" fill="url(#moonface)"/><g fill="#bdb99c" opacity=".55"><ellipse cx="296" cy="23" rx="3.4" ry="2.7"/><ellipse cx="303.5" cy="29.5" rx="2.7" ry="2.2"/><circle cx="303" cy="21" r="1.5"/><circle cx="296.5" cy="30" r="1.2"/><circle cx="306.5" cy="25" r=".9"/><circle cx="299" cy="27.5" r=".8"/></g></g><g class="lamp"><circle cx="99" cy="9" r="10" fill="#ffe08a" opacity=".45"/><circle cx="99" cy="9" r="3" fill="#fff3b8"/><rect x="16" y="34" width="5" height="4" fill="#ffd66b"/><rect x="30" y="34" width="5" height="4" fill="#ffd66b"/><rect x="44" y="34" width="5" height="4" fill="#ffd66b"/></g><rect width="400" height="178" filter="url(#grain)" opacity=".4"/>
+</g>
+</svg>
+<div style="padding:18px 26px 8px;border-bottom:1px solid #e5e7e4;background:#fff">
+  <input id="noteTitle" type="text" placeholder="Heading..." aria-label="Heading" autocomplete="off" style="display:block;width:100%;border:0;outline:0;background:transparent;font:700 22px/1.3 Inter,system-ui,sans-serif;color:#1e2b28;margin-bottom:4px">
+  <input id="noteSub" type="text" placeholder="Subtitle..." aria-label="Subtitle" autocomplete="off" style="display:block;width:100%;border:0;outline:0;background:transparent;font:400 13.5px/1.4 Inter,system-ui,sans-serif;color:#6c7d78">
+</div>
+<textarea id="note" spellcheck="false" aria-label="Notes" placeholder="Today I want to remember..."></textarea>
+</div>
+<div class="bar"><span class="count" id="count" aria-live="polite">0 words</span><button class="ghost" id="clear" type="button">Clear</button><button id="save" type="button">Save Page</button></div>
+</main>
+<script>
+(function(){
+var WFLS=(function(){try{if(window.parent!==window&&window.parent.localStorage)return window.parent.localStorage}catch(e){}return {getItem:function(){return null},setItem:function(){},removeItem:function(){}}})(); var KEY='harbor-notepad',LH=33,PAD=8,MIN=17,note=document.getElementById('note'),count=document.getElementById('count'),saveBtn=document.getElementById('save'),clearBtn=document.getElementById('clear');
+try{var s=WFLS.getItem(KEY);if(s)note.value=s;}catch(e){}
+function fit(){note.style.height='auto';var n=Math.max(MIN,Math.ceil((note.scrollHeight-PAD)/LH)+(note.value?1:0));note.style.height=(n*LH+PAD)+'px';}
+function words(v){v=v.trim();if(!v)return 0;if(window.Intl&&Intl.Segmenter){var n=0,it=new Intl.Segmenter(undefined,{granularity:'word'}).segment(v);for(var x of it){if(x.isWordLike)n++;}return n;}return v.split(/\s+/).filter(function(w){return /[\p{L}\p{N}]/u.test(w);}).length;}
+function update(){var w=words(note.value);count.textContent=w+(w===1?' word':' words');fit();}
+note.addEventListener('input',function(){update();try{WFLS.setItem(KEY,note.value);}catch(e){}});
+window.addEventListener('resize',fit);
+saveBtn.addEventListener('click',function(){
+  var ok=true;
+  try{WFLS.setItem(KEY,note.value);}catch(e){ok=false;}
+  var hEl=document.querySelector('.h-title, #harborTitle, input[placeholder*="Heading"]');
+  var sEl=document.querySelector('.h-sub, #harborSub, input[placeholder*="Subtitle"]');
+  var t=(hEl && hEl.value ? hEl.value.trim() : '') || (note.value.trim().split('\n')[0] || 'Untitled Note').slice(0, 60);
+  var s=(sEl && sEl.value ? sEl.value.trim() : '');
+  var body=s ? (s + '\n\n' + note.value.trim()) : note.value.trim();
+  if(!t && !body){ saveBtn.textContent='Write first'; setTimeout(function(){saveBtn.textContent='Save Page';},1200); return; }
+  saveBtn.textContent='Saving...';
+  if(window.parent && window.parent!==window){
+    window.parent.postMessage({ type:'wf-save-note', title:t, content:body || t, noteType:'modern' }, '*');
+  } else {
+    saveBtn.textContent=ok?'Saved':'Could not save';
+    setTimeout(function(){saveBtn.textContent='Save Page';},1400);
+  }
+});
+clearBtn.addEventListener('click',function(){note.value='';try{WFLS.removeItem(KEY);}catch(e){}update();note.focus();});
+update();
+})();
+</script>
+<button type="button" class="harbor-font-btn" id="harborFontBtn" title="Change font style">Aa · Modern</button>
+<script>
+(function(){
+  var FONTS = [
+    { name: 'Modern',         fam: "'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif" },
+    { name: 'Clean',          fam: "'Outfit','Anek Bangla',system-ui,sans-serif" },
+    { name: 'Editorial',      fam: "'Playfair Display','Tiro Bangla',Georgia,serif" },
+    { name: 'Classic',        fam: "'Cormorant Garamond','Tiro Bangla',Georgia,serif" },
+    { name: 'Journal',        fam: "'Caveat','Hind Siliguri',cursive" },
+    { name: 'Signature',      fam: "'Dancing Script','Tiro Bangla',cursive" },
+    { name: 'বাংলা · মডার্ন', fam: "'Hind Siliguri','Noto Sans Bengali',sans-serif" },
+    { name: 'বাংলা · অনেক',   fam: "'Anek Bangla','Hind Siliguri',sans-serif" },
+    { name: 'বাংলা · তিরো',   fam: "'Tiro Bangla','Noto Sans Bengali',serif" }
+  ];
+  var btn = document.getElementById('harborFontBtn');
+  var idx = 0;
+  try { idx = +(localStorage.getItem('wf-harbor-font') || 0) || 0; } catch (e) {}
+  if (idx < 0 || idx >= FONTS.length) idx = 0;
+  function apply() {
+    var f = FONTS[idx];
+    document.documentElement.style.setProperty('--harbor-font', f.fam);
+    if (btn) btn.textContent = 'Aa · ' + f.name;
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      idx = (idx + 1) % FONTS.length;
+      try { localStorage.setItem('wf-harbor-font', String(idx)); } catch (e) {}
+      apply();
+    });
+  }
+  apply();
+})();
+</script>
+</body>
+</html>

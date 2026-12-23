@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Underwood No. 5 — Vintage Mechanical Typewriter</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts for authentic vintage typewriter typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cutive+Mono&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>window.lucide = window.lucide || { createIcons: function () {} };</script>
+    <style>
+        :root {
+            --bg-desk: #241b15;
+            --metal-dark: #161618;
+            --metal-mid: #27272a;
+            --brass-light: #e5c158;
+            --brass-mid: #b88d28;
+            --brass-dark: #7a5912;
+            --paper-bg: #cfa872;
+            --paper-edge: #9c7240;
+            --ink-black: #18110b;
+            --ink-red: #8c1912;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-desk);
+            background-image: 
+                radial-gradient(ellipse at 50% 35%, rgba(68, 49, 36, 0.7) 0%, rgba(18, 13, 10, 0.95) 100%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 8px);
+            font-family: 'Special Elite', 'Courier Prime', monospace;
+            color: #e7dec8;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Custom Scrollbar for paper if needed */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7a5912;
+            border-radius: 3px;
+        }
+
+        /* Metallic & Brass Textures */
+        .brass-plate {
+            background: linear-gradient(145deg, #d6b24c 0%, #9f751d 50%, #7d5910 100%);
+            border: 1px solid #f0d57d;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.45);
+            color: #1c1404;
+        }
+
+        .brass-btn {
+            background: linear-gradient(180deg, #322c24 0%, #1d1914 100%);
+            border: 1px solid #9f751d;
+            color: #e8cfa0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,140,0.2);
+            transition: all 0.12s ease;
+        }
+        .brass-btn:hover {
+            background: linear-gradient(180deg, #42392d 0%, #26211a 100%);
+            border-color: #e5c158;
+            color: #fff3d6;
+        }
+        .brass-btn:active, .brass-btn.active {
+            background: linear-gradient(180deg, #9f751d 0%, #73510d 100%);
+            color: #140f05;
+            font-weight: 700;
+            transform: translateY(1px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Carriage & Platen Assembly */
+        .carriage-viewport {
+            position: relative;
+            width: 100%;
+            max-width: 1040px;
+            height: 440px;
+            margin: 0 auto;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            perspective: 1000px;
+        }
+
+        /* Moving Carriage Track */
+        .carriage-assembly {
+            position: relative;
+            width: 740px;
+            height: 425px;
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .carriage-assembly.returning {
+            transition: transform 0.38s cubic-bezier(0.25, 1, 0.35, 1);
+        }
+
+        /* Return Lever on Left of Carriage */
+        .return-lever {
+            position: absolute;
+            left: -58px;
+            bottom: 42px;
+            width: 68px;
+            height: 95px;
+            cursor: pointer;
+            z-index: 30;
+            transform-origin: bottom right;
+            transition: transform 0.15s ease;
+        }
+        .return-lever:hover .lever-arm {
+            filter: brightness(1.18);
+        }
+        .return-lever.pulled {
+            transform: rotate(-18deg) translateX(12px);
+        }
+
+        /* Aged Vintage Wood-Pulp / Kraft-Brown Parchment Paper Sheet */
+        .paper-sheet {
+            position: relative;
+            width: 610px;
+            height: 395px;
+            background-color: var(--paper-bg);
+            background-image: 
+                /* Warm amber center sheen & aged wood-pulp mottling */
+                radial-gradient(ellipse at 28% 22%, rgba(235, 201, 148, 0.55) 0%, transparent 56%),
+                radial-gradient(ellipse at 76% 78%, rgba(126, 86, 42, 0.34) 0%, transparent 60%),
+                radial-gradient(circle at 65% 20%, rgba(145, 99, 48, 0.22) 0%, transparent 42%),
+                /* Fine wood-pulp speckles & organic fiber flecks */
+                radial-gradient(rgba(74, 46, 20, 0.22) 1px, transparent 0),
+                radial-gradient(rgba(58, 35, 14, 0.16) 1px, transparent 0),
+                /* Fine vertical & horizontal wood-grain striations */
+                repeating-linear-gradient(90deg, rgba(84, 53, 24, 0.045) 0px, rgba(84, 53, 24, 0.045) 1px, transparent 1px, transparent 6px),
+                repeating-linear-gradient(0deg, rgba(92, 58, 26, 0.03) 0px, rgba(92, 58, 26, 0.03) 1px, transparent 1px, transparent 4px),
+                /* Aged darkened left/right deckle vignette & faint ledger lines */
+                linear-gradient(90deg, rgba(94, 62, 28, 0.38) 0%, transparent 5%, transparent 95%, rgba(94, 62, 28, 0.4) 100%),
+                repeating-linear-gradient(0deg, transparent 0px, transparent 27px, rgba(78, 50, 22, 0.12) 28px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 23px 23px, 37px 37px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+            background-position: 0 0, 0 0, 0 0, 0 0, 11px 17px, 0 0, 0 0, 0 0, 0 0;
+            box-shadow: 
+                0 -4px 20px rgba(0,0,0,0.55),
+                0 10px 25px rgba(0,0,0,0.75),
+                inset 0 0 48px rgba(96, 63, 28, 0.62);
+            border-top: 1px solid #a87d49;
+            border-radius: 2px 2px 0 0;
+            padding: 36px 46px 65px 46px;
+            overflow: hidden;
+            z-index: 12;
+            transform-origin: bottom center;
+            transition: transform 0.35s ease, opacity 0.25s ease;
+        }
+
+        .paper-sheet.loading-new {
+            animation: paperFeedIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes paperFeedIn {
+            0% { transform: translateY(180px) scale(0.96); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Paper Content Scroll Container */
+        .paper-sheet {
+            display: flex;
+            flex-direction: column;
+        }
+        .paper-content-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .paper-lines {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            font-family: 'Special Elite', cursive;
+            transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+
+        .typed-line {
+            min-height: 28px;
+            line-height: 28px;
+            font-size: 18.5px;
+            letter-spacing: 0.65px;
+            white-space: pre;
+            position: relative;
+        }
+
+        /* Realistic Ink Strike Appearance with Letterpress Bleed & Mechanical Imperfection */
+        .ink-char {
+            display: inline-block;
+            position: relative;
+            transform: translateY(var(--jitter-y, 0px)) rotate(var(--jitter-rot, 0deg));
+            opacity: var(--ink-wear, 0.94);
+            filter: contrast(1.08);
+        }
+        .ink-char.black {
+            color: var(--ink-black);
+            text-shadow:
+                0 0 0.65px rgba(24, 15, 8, 0.55),
+                0.45px 0.45px 0 rgba(24, 15, 8, 0.32),
+                -0.25px 0.2px 0.4px rgba(55, 36, 18, 0.24);
+        }
+        .ink-char.red {
+            color: var(--ink-red);
+            text-shadow:
+                0 0 0.65px rgba(135, 22, 16, 0.52),
+                0.45px 0.45px 0 rgba(110, 16, 12, 0.3),
+                -0.25px 0.2px 0.4px rgba(145, 28, 20, 0.24);
+        }
+        .ink-char.overstrike {
+            position: relative;
+        }
+        .ink-char.overstrike::after {
+            content: 'X';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: inherit;
+            opacity: 0.88;
+            font-weight: bold;
+        }
+        .ink-char.whiteout {
+            background: rgba(252, 250, 245, 0.92);
+            color: rgba(30, 29, 27, 0.14);
+            border-radius: 1px;
+        }
+
+        /* Platen Roller (Black Rubber Cylinder) */
+        .platen-roller {
+            position: relative;
+            width: 700px;
+            height: 54px;
+            background: linear-gradient(180deg, #36363a 0%, #171719 35%, #0c0c0e 75%, #232326 100%);
+            border-radius: 6px;
+            box-shadow: 
+                0 8px 18px rgba(0,0,0,0.85),
+                inset 0 2px 3px rgba(255,255,255,0.18);
+            z-index: 10;
+            margin-top: -22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Platen Knobs on Left & Right Ends */
+        .platen-knob {
+            width: 28px;
+            height: 66px;
+            background: linear-gradient(180deg, #444 0%, #18181a 50%, #333 100%);
+            border: 1px solid #555;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .platen-knob.left { margin-left: -24px; }
+        .platen-knob.right { margin-right: -24px; }
+        .platen-knob::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.6) 4px);
+        }
+
+        /* Chrome Paper Bail Bar & Rollers */
+        .paper-bail {
+            position: absolute;
+            bottom: 42px;
+            width: 635px;
+            height: 7px;
+            background: linear-gradient(180deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%);
+            border-radius: 4px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.55);
+            z-index: 20;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bail-roller {
+            width: 24px;
+            height: 15px;
+            background: linear-gradient(180deg, #374151, #111827);
+            border: 1px solid #9ca3af;
+            border-radius: 3px;
+        }
+
+        /* Fixed Center Strike Point / Ribbon Vibrator & Typebar Basket */
+        .strike-zone {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            height: 82px;
+            margin: -18px auto 0 auto;
+            z-index: 25;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        /* Metal Strike Guide (Card Holder / Alignment Fork) */
+        .alignment-guide {
+            position: absolute;
+            top: 2px;
+            width: 44px;
+            height: 32px;
+            border-left: 3px solid #d1d5db;
+            border-right: 3px solid #d1d5db;
+            border-bottom: 3px solid #9ca3af;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+            z-index: 28;
+        }
+
+        /* Ink Ribbon Vibrator */
+        .ribbon-vibrator {
+            position: absolute;
+            top: 12px;
+            width: 130px;
+            height: 14px;
+            background: #141414;
+            border-top: 7px solid #18181b;
+            border-bottom: 7px solid #991b1b;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.7);
+            transition: transform 0.05s ease-out;
+            z-index: 26;
+        }
+        .ribbon-vibrator.jump-black {
+            transform: translateY(-10px);
+        }
+        .ribbon-vibrator.jump-red {
+            transform: translateY(-17px);
+        }
+
+        /* Typebar Basket Arc */
+        .typebar-basket {
+            position: relative;
+            width: 460px;
+            height: 75px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .typebar-arm {
+            position: absolute;
+            bottom: -10px;
+            width: 5px;
+            height: 78px;
+            background: linear-gradient(90deg, #6b7280, #e5e7eb, #4b5563);
+            border-radius: 2px;
+            transform-origin: bottom center;
+            transition: transform 0.055s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            box-shadow: 0 0 4px rgba(0,0,0,0.7);
+        }
+        .typebar-arm::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -2px;
+            width: 9px;
+            height: 11px;
+            background: #d1d5db;
+            border-radius: 1px;
+        }
+
+        /* Main Typewriter Cast-Iron Body */
+        .typewriter-chassis {
+            position: relative;
+            width: 96%;
+            max-width: 860px;
+            margin: -8px auto 20px auto;
+            background: 
+                radial-gradient(circle at 50% 0%, #323236 0%, #19191c 45%, #0e0e10 100%);
+            border-radius: 36px 36px 26px 26px;
+            padding: 18px 24px 22px 24px;
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.9),
+                inset 0 2px 3px rgba(255,255,255,0.18),
+                inset 0 -6px 14px rgba(0,0,0,0.9);
+            border: 2px solid #2e2e32;
+            z-index: 30;
+        }
+
+        /* Decorative Gold/Brass Pinstripe Border on Body */
+        .chassis-pinstripe {
+            border: 1.5px solid rgba(212, 175, 55, 0.42);
+            border-radius: 26px 26px 18px 18px;
+            padding: 16px 20px 16px 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.35) 100%);
+            position: relative;
+        }
+
+        /* Vintage Brand Nameplate */
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 18px;
+            border-radius: 999px;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Mechanical Ribbon Spools on Left & Right Shoulders */
+        .ribbon-spool {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #111 22%, #3f3f46 25%, #18181b 70%, #b88d28 73%, #7a5912 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset 0 0 8px rgba(0,0,0,0.9);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s linear;
+        }
+        .ribbon-spool::before {
+            content: '';
+            position: absolute;
+            width: 34px;
+            height: 4px;
+            background: #b88d28;
+        }
+        .ribbon-spool::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 34px;
+            background: #b88d28;
+        }
+        .spool-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f3d478;
+            z-index: 2;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        /* Compact Single-Line Icon-Only Control Bar Mounted in Typewriter Body */
+        .chassis-control-deck {
+            margin: 12px auto 0 auto;
+            padding: 5px 12px;
+            width: fit-content;
+            max-width: 100%;
+            background: linear-gradient(180deg, #11100f 0%, #1c1916 55%, #12100e 100%);
+            border: 1.5px solid #6b4e16;
+            border-radius: 999px;
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(229, 193, 88, 0.22);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .chassis-control-deck::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Compact 30px Icon-Only Mechanical Buttons */
+        .deck-icon-btn {
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border-radius: 7px;
+            background: linear-gradient(180deg, #322c24 0%, #1d1914 100%);
+            border: 1px solid #9f751d;
+            color: #e8cfa0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,140,0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .deck-icon-btn:hover {
+            background: linear-gradient(180deg, #42392d 0%, #26211a 100%);
+            border-color: #e5c158;
+            color: #fff3d6;
+        }
+        .deck-icon-btn:active, .deck-icon-btn.active {
+            background: linear-gradient(180deg, #9f751d 0%, #73510d 100%);
+            color: #140f05;
+            transform: translateY(1px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Compact Tooltip on Hover */
+        .deck-icon-btn[data-tip]::after,
+        .ribbon-dot-btn[data-tip]::after {
+            content: attr(data-tip);
+            position: fixed;
+            transform: translate(-50%, -34px);
+            background: #14110e;
+            color: #f5edd6;
+            border: 1px solid #b88d28;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.14s ease;
+            z-index: 90;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.75);
+        }
+        .deck-icon-btn:hover::after,
+        .ribbon-dot-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* Blinking Carriage Cursor Indicator on Paper */
+        .type-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background-color: rgba(20, 18, 16, 0.85);
+            vertical-align: middle;
+            animation: cursorBlink 1s infinite;
+            margin-left: 1px;
+        }
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Toast Notification */
+        .toast-banner {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+        }
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden !important;
+            }
+            .carriage-viewport {
+                width: 100% !important;
+                height: 340px !important;
+                overflow: hidden !important;
+                display: flex !important;
+                justify-content: center !important;
+                align-items: flex-end !important;
+            }
+            .carriage-assembly {
+                transform-origin: bottom center !important;
+                scale: 1 !important;
+                transform: translateX(0px) !important;
+                width: 100% !important;
+                max-width: 440px !important;
+                height: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+            }
+            .paper-sheet {
+                width: calc(100% - 100px) !important;
+                max-width: 310px !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: 310px !important;
+                padding: 12px 16px 42px 16px !important;
+                margin: 0 auto -12px auto !important;
+                box-sizing: border-box !important;
+                transition: max-height 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            .paper-sheet[data-feed="0"] #typoSub,
+            .paper-sheet[data-feed="0"] .paper-content-wrapper {
+                display: none !important;
+            }
+            .paper-sheet[data-feed="1"] .paper-content-wrapper {
+                display: none !important;
+            }
+            .paper-content-wrapper {
+                min-height: 44px !important;
+                overflow-y: auto !important;
+            }
+            .typed-line {
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+            }
+            .platen-roller {
+                width: calc(100% - 76px) !important;
+                max-width: 350px !important;
+                margin: 0 auto !important;
+            }
+            .paper-bail {
+                width: calc(100% - 90px) !important;
+                max-width: 324px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+            }
+            .return-lever {
+                left: 4px !important;
+                bottom: 34px !important;
+                width: 44px !important;
+                height: 70px !important;
+            }
+            .typewriter-chassis {
+                padding: 12px 10px 14px 10px !important;
+                border-radius: 22px !important;
+            }
+            .ribbon-spool {
+                width: 34px !important;
+                height: 34px !important;
+            }
+            .brand-badge.brass-plate {
+                padding: 6px 14px !important;
+                font-size: 10.5px !important;
+                letter-spacing: 0.12em !important;
+                white-space: nowrap !important;
+                text-align: center !important;
+            }
+            .chassis-control-deck {
+                max-width: 100% !important;
+                width: fit-content !important;
+                padding: 4px 6px !important;
+                gap: 3px !important;
+                justify-content: center !important;
+                flex-wrap: nowrap !important;
+                border-radius: 999px !important;
+            }
+            .deck-icon-btn {
+                height: 26px !important;
+                min-width: 26px !important;
+                padding: 0 5px !important;
+            }
+            .ribbon-dot-btn {
+                width: 20px !important;
+                height: 20px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .carriage-viewport {
+                height: 325px !important;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cutive+Mono&family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=La+Belle+Aurore&family=Homemade+Apple&family=Pinyon+Script&family=Tiro+Bangla:ital@0;1&family=Noto+Serif+Bengali:wght@400;500;600&family=Galada&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Zaslia';
+            src: url('/fonts/Zaslia.ttf') format('truetype'), url('/fonts/Zaslia.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        :root { --typo-font: 'Special Elite', 'Courier Prime', monospace; --typo-ink: #111111; }
+        .typo-head-wrap { margin: 8px 0 12px; border-bottom: 1px solid rgba(122, 84, 45, 0.35); padding-bottom: 8px; }
+        .typo-heading { display: block; width: 100%; border: 0; outline: 0; background: transparent; font-family: var(--typo-font); font-size: 24px; font-weight: 600; letter-spacing: 0.04em; color: var(--typo-ink); margin-bottom: 2px; }
+        .typo-heading::placeholder { color: rgba(17, 17, 17, 0.45); }
+        .typo-sub { display: block; width: 100%; border: 0; outline: 0; background: transparent; font-family: var(--typo-font); font-size: 14.5px; font-style: italic; color: var(--typo-ink); }
+        .typo-sub::placeholder { color: rgba(17, 17, 17, 0.45); }
+        .paper-lines, .typed-line, .ink-char { font-family: var(--typo-font) !important; }
+        .ink-char.black { color: #111111 !important; }
+        .ink-char.red { color: #9e221b !important; }
+        body:has(#typoHeading:focus) #paperCursor, body:has(#typoSub:focus) #paperCursor { display: none !important; }
+        #typoSaveBtn { position: fixed; top: 18px; right: 22px; z-index: 60; padding: 8px 20px; border-radius: 10px; border: 1px solid rgba(214, 178, 76, 0.55); background: linear-gradient(180deg, #322c24 0%, #1d1914 100%); color: #f3d478; font: 700 12px/1 'Cinzel', serif; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); transition: filter .15s, transform .12s; }
+        #typoSaveBtn:hover { filter: brightness(1.18); }
+        #typoSaveBtn:active { transform: scale(.96); }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden Input for Mobile Soft-Keyboard Support & Seamless Focus -->
+    <textarea id="hiddenMobileInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typewriter keyboard capture" style="position:fixed; left:-9999px; top:0; opacity:0;"></textarea>
+
+    <!-- Clean Minimal Top Bar with Only Vintage Back Option -->
+    <header class="w-full px-4 py-3 z-50 flex items-center justify-between">
+        <button id="backBtn" class="brass-btn w-9 h-9 p-0 rounded-full flex items-center justify-center cursor-pointer" title="Go Back" aria-label="Go Back">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-[#e5c158]"></i>
+        </button>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="toast-banner brass-plate px-4 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-2xl">
+        Fresh sheet loaded
+    </div>
+
+    <!-- Main Interactive Typewriter Stage -->
+    <main class="flex-1 flex flex-col justify-center items-center w-full pt-2 pb-2 overflow-hidden">
+        
+        <!-- Moving Carriage & Paper Assembly -->
+        <div class="carriage-viewport" id="carriageViewport">
+            <div class="carriage-assembly" id="carriageAssembly">
+                
+                <!-- Left Carriage Return Lever -->
+                <div class="return-lever" id="returnLever" title="Pull Carriage Return Lever (Enter)">
+                    <svg viewBox="0 0 80 110" class="w-full h-full overflow-visible">
+                        <defs>
+                            <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#9ca3af"/>
+                                <stop offset="45%" stop-color="#f9fafb"/>
+                                <stop offset="100%" stop-color="#4b5563"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Curved Chrome Arm -->
+                        <path class="lever-arm" d="M 68 95 C 45 92, 22 72, 16 24 L 24 22 C 30 65, 50 82, 72 86 Z" fill="url(#chromeGrad)" stroke="#374151" stroke-width="1"/>
+                        <!-- Ergonomic Thumb Paddle -->
+                        <ellipse class="lever-arm" cx="19" cy="18" rx="13" ry="7" transform="rotate(-22 19 18)" fill="url(#chromeGrad)" stroke="#374151" stroke-width="1.2"/>
+                    </svg>
+                </div>
+
+                <!-- Aged Vintage Wood-Pulp Paper Sheet -->
+                <div class="paper-sheet" id="paperSheet">
+                    <!-- Subtle Margin Watermark Header -->
+                    <div class="flex justify-between items-center text-[10px] text-[#4d3319]/75 border-b border-[#7a542d]/45 pb-1 mb-2 tracking-widest uppercase font-semibold">
+                        <span id="typoPaperDate"></span>
+                        <script>
+                            (function(){
+                                var el = document.getElementById('typoPaperDate');
+                                if (el) {
+                                    el.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+                                }
+                            })();
+                        </script>
+                        <span id="marginBellBadge" class="opacity-0 transition-opacity duration-200 text-[#8c1912] font-bold">● MARGIN BELL</span>
+                    </div>
+
+                    <div class="typo-head-wrap">
+                        <input id="typoHeading" class="typo-heading" type="text" placeholder="Heading..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('typoSub').focus();}">
+                        <input id="typoSub" class="typo-sub" type="text" placeholder="Subtitle..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();document.body.focus();window.focus();}">
+                    </div>
+
+                    <div class="paper-content-wrapper" onclick="document.getElementById('typoHeading')?.blur();document.getElementById('typoSub')?.blur();window.focus();">
+                        <!-- Placeholder Hint (Disappears on first keystroke) -->
+                        <div id="placeholderHint" class="absolute inset-x-0 top-2 text-[#4a3219]/75 italic text-base pointer-events-none transition-opacity duration-300">
+                            Start typing on your physical keyboard...
+                        </div>
+
+                        <!-- Rendered Typed Lines -->
+                        <div class="paper-lines" id="paperLines">
+                            <div class="typed-line" id="activeLine"><span class="type-cursor" id="paperCursor"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chrome Paper Bail & Pinch Rollers -->
+                <div class="paper-bail">
+                    <div class="bail-roller"></div>
+                    <div class="bail-roller"></div>
+                    <div class="bail-roller"></div>
+                </div>
+
+                <!-- Rubber Platen Roller Cylinder -->
+                <div class="platen-roller">
+                    <div class="platen-knob left" title="Turn Platen Knob"></div>
+                    <!-- Brass Margin Scale Ruler -->
+                    <div class="w-[610px] h-3 bg-gradient-to-r from-[#8c6719] via-[#e5c158] to-[#8c6719] rounded-xs opacity-85 flex items-center justify-between px-2 text-[8px] text-black font-bold tracking-tighter">
+                        <span>0</span><span>|</span><span>10</span><span>|</span><span>20</span><span>|</span><span>30</span><span>|</span><span>40</span><span>|</span><span>50</span>
+                    </div>
+                    <div class="platen-knob right" title="Turn Platen Knob"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Fixed Center Alignment Guide, Ribbon Vibrator & Typebar Basket -->
+        <div class="strike-zone">
+            <div class="alignment-guide"></div>
+            <div class="ribbon-vibrator" id="ribbonVibrator"></div>
+            <div class="typebar-basket" id="typebarBasket">
+                <!-- Typebars dynamically injected by JS -->
+            </div>
+        </div>
+        <!-- Cast-Iron & Brass Typewriter Chassis (Upper Body Only) -->
+        <section class="typewriter-chassis" id="typewriterChassis">
+            <div class="chassis-pinstripe">
+                
+                <!-- Top Deck: Left Spool, Brand Emblem, Right Spool -->
+                <div class="flex items-center justify-between px-2 sm:px-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="ribbon-spool" id="leftSpool"><div class="spool-pin"></div></div>
+                        <span class="hidden sm:inline text-[10px] uppercase tracking-widest text-[#9c8c70]">Ribbon Feed</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="brand-badge brass-plate">
+                            <span>Underwood Standard</span>
+                        </div>
+                        <span class="text-[9px] tracking-[0.25em] text-[#a8987c] uppercase mt-1">New York • U.S.A.</span>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <span class="hidden sm:inline text-[10px] uppercase tracking-widest text-[#9c8c70]">Take-Up</span>
+                        <div class="ribbon-spool" id="rightSpool"><div class="spool-pin"></div></div>
+                    </div>
+                </div>
+
+                <!-- Compact Single-Line Icon-Only Control Bar Centered in Typewriter Body -->
+                <div class="chassis-control-deck" role="toolbar" aria-label="Typewriter Controls">
+                    <!-- Dual-Color Ink Ribbon Pill (Black / Red Dots Only) -->
+                    <div class="h-[30px] flex items-center bg-black/75 px-1 rounded-[7px] border border-[#7a5912]/80 shadow-inner gap-1 flex-shrink-0">
+                        <button id="inkBlackBtn" data-tip="Black Ink Ribbon" title="Black Ribbon" aria-label="Black Ribbon"
+                            class="ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center bg-[#292524] border border-[#e5c158]/70 transition cursor-pointer">
+                            <span class="w-3 h-3 rounded-full bg-neutral-950 border border-neutral-400 inline-block"></span>
+                        </button>
+                        <button id="inkRedBtn" data-tip="Red Ink Ribbon" title="Red Ribbon" aria-label="Red Ribbon"
+                            class="ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center border border-transparent hover:border-[#f87171]/50 transition cursor-pointer">
+                            <span class="w-3 h-3 rounded-full bg-[#b91c1c] border border-red-300 inline-block"></span>
+                        </button>
+                    </div>
+
+                    <div class="w-[1px] h-4 bg-[#7a5912]/40 flex-shrink-0"></div>
+
+                    <!-- Erase Mode Toggle (Icon-only: Eraser vs X-Overstrike) -->
+                    <button id="backspaceModeBtn" class="deck-icon-btn" data-tip="Erase Mode: Clean" title="Erase Mode: Clean / X-Overstrike" aria-label="Toggle Erase Mode">
+                        <i id="backspaceModeIcon" data-lucide="eraser" class="w-3.5 h-3.5 text-[#e5c158]"></i>
+                    </button>
+
+                    <!-- Typeface Cycle Button (Icon-only Aa + chevron) -->
+                    <button id="fontCycleBtn" class="deck-icon-btn" data-tip="Typeface: Special Elite (Antique)" title="Change Vintage Typeface" aria-label="Change Vintage Typeface">
+                        <span class="font-serif font-bold text-xs leading-none tracking-tight text-[#e5c158]">Aa</span>
+                        <i data-lucide="chevrons-up-down" class="w-3 h-3 opacity-80"></i>
+                    </button>
+
+                    <!-- Sound Toggle (Icon-only) -->
+                    <button id="soundToggleBtn" class="deck-icon-btn active" data-tip="Sound: On" title="Toggle Mechanical Sound" aria-label="Toggle Mechanical Sound">
+                        <i id="soundIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                    </button>
+
+                    <div class="w-[1px] h-4 bg-[#7a5912]/40 flex-shrink-0"></div>
+
+                    <!-- Fresh Sheet (Icon-only) -->
+                    <button id="newPaperBtn" class="deck-icon-btn" data-tip="Load Fresh Sheet" title="Load Fresh Sheet" aria-label="Load Fresh Sheet">
+                        <i data-lucide="file-plus" class="w-3.5 h-3.5 text-[#e5c158]"></i>
+                    </button>
+
+                    <!-- Download .TXT (Icon-only) -->
+                    <button id="downloadTxtBtn" class="deck-icon-btn" data-tip="Download .TXT" title="Download .TXT" aria-label="Download TXT">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#e5c158]"></i>
+                    </button>
+
+                    <!-- Save Aged Paper Image (Icon-only) -->
+                    <button id="exportPngBtn" class="deck-icon-btn" data-tip="Save Paper Image" title="Save Aged Paper Image" aria-label="Save Aged Paper Image">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-[#e5c158]"></i>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Subtle Footer Instructions -->
+    <footer class="w-full text-center py-2 px-4 text-[11px] text-[#a39276]/80 bg-black/30 border-t border-[#7a5912]/30">
+        <span>Tip: Type directly with your keyboard • Press <strong>Enter</strong> for Carriage Return • Click the chrome <strong>Return Lever</strong> anytime • Hover deck icons for options</span>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. WEB AUDIO API MECHANICAL SOUND SYNTHESIZER (Zero External Dependencies)
+        // =========================================================================
+        class TypewriterAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // Crisp mechanical keystroke + typebar striking platen thud
+            playKeystroke(isSpace = false) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 1. Metallic click transient (filtered noise burst)
+                const bufferSize = this.ctx.sampleRate * 0.045;
+                const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.008));
+                }
+
+                const whiteNoise = this.ctx.createBufferSource();
+                whiteNoise.buffer = noiseBuffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(isSpace ? 950 : 2100 + (Math.random() * 400 - 200), now);
+                filter.Q.value = 1.8;
+
+                const noiseGain = this.ctx.createGain();
+                noiseGain.gain.setValueAtTime(isSpace ? 0.55 : 0.75, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.045);
+
+                whiteNoise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(this.ctx.destination);
+                whiteNoise.start(now);
+
+                // 2. Platen roller rubber impact thump
+                const osc = this.ctx.createOscillator();
+                const oscGain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(isSpace ? 135 : 195 + Math.random() * 35, now);
+                osc.frequency.exponentialRampToValueAtTime(48, now + 0.055);
+
+                oscGain.gain.setValueAtTime(isSpace ? 0.6 : 0.45, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+                osc.connect(oscGain);
+                oscGain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+
+            // Authentic brass margin bell "DING!"
+            playBell() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                const partials = [1760, 2637, 3520, 4698];
+                partials.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    const amp = 0.28 / (idx + 1);
+                    const decay = 1.1 - idx * 0.18;
+                    gain.gain.setValueAtTime(amp, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + decay);
+                });
+            }
+
+            // Carriage return ratchet zip + heavy stop clunk
+            playCarriageReturn() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // Ratchet zip clicks
+                const clickCount = 11;
+                for (let i = 0; i < clickCount; i++) {
+                    const t = now + i * 0.022;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(650 + i * 45, t);
+                    osc.frequency.exponentialRampToValueAtTime(220, t + 0.018);
+
+                    gain.gain.setValueAtTime(0.16, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.018);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.02);
+                }
+
+                // Heavy mechanical stop thud at the end of return
+                const endT = now + clickCount * 0.022 + 0.02;
+                const stopOsc = this.ctx.createOscillator();
+                const stopGain = this.ctx.createGain();
+                stopOsc.type = 'square';
+                stopOsc.frequency.setValueAtTime(110, endT);
+                stopOsc.frequency.exponentialRampToValueAtTime(38, endT + 0.09);
+
+                stopGain.gain.setValueAtTime(0.45, endT);
+                stopGain.gain.exponentialRampToValueAtTime(0.001, endT + 0.09);
+
+                stopOsc.connect(stopGain);
+                stopGain.connect(this.ctx.destination);
+                stopOsc.start(endT);
+                stopOsc.stop(endT + 0.1);
+            }
+        }
+
+        const audioEngine = new TypewriterAudio();
+
+        // =========================================================================
+        // 2. APPLICATION STATE & TYPEWRITER CONFIGURATION
+        // =========================================================================
+        const MAX_COLS = 52;
+        const BELL_COL = 44;
+        const CHAR_WIDTH_PX = 9.9; // Horizontal shift per character
+
+        const state = {
+            lines: [[]], // Array of lines, each line is array of { char, ink, effect, jitterY, jitterRot, wear }
+            currentLineIdx: 0,
+            col: 0,
+            inkColor: 'black', // 'black' | 'red'
+            backspaceMode: 'clean', // 'clean' | 'overstrike'
+            bellRungOnLine: false,
+            spoolAngle: 0,
+            hasStartedTyping: false
+        };
+
+        // =========================================================================
+        // 3. DOM ELEMENTS & INITIALIZATION
+        // =========================================================================
+        const typebarBasket = document.getElementById('typebarBasket');
+        const carriageAssembly = document.getElementById('carriageAssembly');
+        const paperLines = document.getElementById('paperLines');
+        const paperSheet = document.getElementById('paperSheet');
+        const ribbonVibrator = document.getElementById('ribbonVibrator');
+        const leftSpool = document.getElementById('leftSpool');
+        const rightSpool = document.getElementById('rightSpool');
+        const returnLever = document.getElementById('returnLever');
+        const placeholderHint = document.getElementById('placeholderHint');
+        const marginBellBadge = document.getElementById('marginBellBadge');
+        const toastBanner = document.getElementById('toastBanner');
+        const hiddenMobileInput = document.getElementById('hiddenMobileInput');
+
+        const typebars = [];
+
+        function showToast(msg) {
+            toastBanner.textContent = msg;
+            toastBanner.classList.add('show');
+            clearTimeout(toastBanner._timer);
+            toastBanner._timer = setTimeout(() => {
+                toastBanner.classList.remove('show');
+            }, 2000);
+        }
+
+        // Build 28 fanned mechanical typebars in the basket
+        function buildTypebarBasket() {
+            const totalBars = 28;
+            for (let i = 0; i < totalBars; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'typebar-arm';
+                const norm = (i / (totalBars - 1)) * 2 - 1; // -1 to 1
+                const restAngle = norm * 62;
+                const xOffset = norm * 145;
+                bar.style.left = `calc(50% + ${xOffset}px)`;
+                bar.style.transform = `rotate(${restAngle}deg) scaleY(0.65)`;
+                bar.dataset.restAngle = restAngle;
+                typebarBasket.appendChild(bar);
+                typebars.push(bar);
+            }
+        }
+
+        // =========================================================================
+        // 4. MECHANICAL ANIMATIONS (Typebar Swing, Ribbon Jump, Spools, Carriage)
+        // =========================================================================
+        function triggerTypebarStrike(charSeed = 0) {
+            // Pick a typebar corresponding to character code
+            const index = Math.abs(charSeed) % typebars.length;
+            const bar = typebars[index];
+            if (!bar) return;
+
+            // Swing bar straight up to center platen strike point
+            bar.style.zIndex = '40';
+            bar.style.transform = `rotate(0deg) scaleY(1.06) translateY(-10px)`;
+
+            // Lift ink ribbon vibrator
+            ribbonVibrator.classList.remove('jump-black', 'jump-red');
+            void ribbonVibrator.offsetWidth; // force reflow
+            ribbonVibrator.classList.add(state.inkColor === 'red' ? 'jump-red' : 'jump-black');
+
+            // Advance ribbon spools slightly
+            state.spoolAngle = (state.spoolAngle + 14) % 360;
+            leftSpool.style.transform = `rotate(${state.spoolAngle}deg)`;
+            rightSpool.style.transform = `rotate(${state.spoolAngle}deg)`;
+
+            setTimeout(() => {
+                bar.style.zIndex = '1';
+                bar.style.transform = `rotate(${bar.dataset.restAngle}deg) scaleY(0.65)`;
+                ribbonVibrator.classList.remove('jump-black', 'jump-red');
+            }, 85);
+        }
+
+        function updateCarriagePosition(isReturning = false) {
+            // Center of paper aligns with center strike point at col ~ 26
+            const centerCol = MAX_COLS / 2;
+            const offsetPx = (centerCol - state.col) * CHAR_WIDTH_PX;
+
+            if (isReturning) {
+                carriageAssembly.classList.add('returning');
+                returnLever.classList.add('pulled');
+                setTimeout(() => {
+                    carriageAssembly.classList.remove('returning');
+                    returnLever.classList.remove('pulled');
+                }, 380);
+            }
+
+            // Keep paper horizontally centered on mobile viewports (<= 768px)
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                carriageAssembly.style.transform = 'translateX(0px)';
+            } else {
+                carriageAssembly.style.transform = `translateX(${offsetPx}px)`;
+            }
+        }
+
+        // =========================================================================
+        // 5. PAPER RENDERING & TYPING LOGIC
+        // =========================================================================
+        function renderPaper() {
+            paperLines.innerHTML = '';
+
+            state.lines.forEach((lineChars, idx) => {
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'typed-line';
+
+                lineChars.forEach(item => {
+                    const span = document.createElement('span');
+                    span.className = `ink-char ${item.ink}`;
+                    if (item.effect === 'overstrike') {
+                        span.classList.add('overstrike');
+                    }
+                    span.style.setProperty('--jitter-y', `${item.jitterY || 0}px`);
+                    span.style.setProperty('--jitter-rot', `${item.jitterRot || 0}deg`);
+                    span.style.setProperty('--ink-wear', `${item.wear || 0.94}`);
+                    span.textContent = item.char;
+                    lineDiv.appendChild(span);
+                });
+
+                if (idx === state.currentLineIdx) {
+                    const cursor = document.createElement('span');
+                    cursor.className = 'type-cursor';
+                    cursor.id = 'paperCursor';
+                    lineDiv.appendChild(cursor);
+                }
+
+                paperLines.appendChild(lineDiv);
+            });
+            const wrap = paperLines.parentElement;
+            if (wrap) wrap.scrollTop = wrap.scrollHeight;
+        }
+
+        function typeCharacter(char) {
+            if (!state.hasStartedTyping) {
+                state.hasStartedTyping = true;
+                placeholderHint.style.opacity = '0';
+            }
+
+            if (state.col >= MAX_COLS) {
+                handleCarriageReturn();
+            }
+
+            const isSpace = char === ' ';
+            audioEngine.playKeystroke(isSpace);
+            triggerTypebarStrike(char.charCodeAt(0));
+
+            // Authentic mechanical key-strike variance: micro baseline shift, slug tilt, and ribbon ink density
+            const jitterY = isSpace ? 0 : +((Math.random() * 1.35) - 0.55).toFixed(2);
+            const jitterRot = isSpace ? 0 : +((Math.random() * 1.4) - 0.7).toFixed(2);
+            const wear = isSpace ? 1 : +(0.83 + Math.random() * 0.17).toFixed(2);
+
+            state.lines[state.currentLineIdx].push({
+                char,
+                ink: state.inkColor,
+                effect: 'normal',
+                jitterY,
+                jitterRot,
+                wear
+            });
+
+            state.col++;
+
+            if (state.col === BELL_COL && !state.bellRungOnLine) {
+                state.bellRungOnLine = true;
+                audioEngine.playBell();
+                marginBellBadge.style.opacity = '1';
+                setTimeout(() => {
+                    marginBellBadge.style.opacity = '0';
+                }, 1400);
+            }
+
+            renderPaper();
+            updateCarriagePosition(false);
+        }
+
+        function handleBackspace() {
+            const currentLine = state.lines[state.currentLineIdx];
+            if (currentLine.length === 0) {
+                if (state.currentLineIdx > 0) {
+                    state.lines.pop();
+                    state.currentLineIdx--;
+                    state.col = state.lines[state.currentLineIdx].length;
+                    audioEngine.playKeystroke(true);
+                    renderPaper();
+                    updateCarriagePosition(false);
+                }
+                return;
+            }
+
+            audioEngine.playKeystroke(true);
+
+            if (state.backspaceMode === 'overstrike') {
+                // Find last non-overstruck character and stamp 'X' over it
+                for (let i = currentLine.length - 1; i >= 0; i--) {
+                    if (currentLine[i].effect !== 'overstrike' && currentLine[i].char !== ' ') {
+                        currentLine[i].effect = 'overstrike';
+                        triggerTypebarStrike(88); // 'X'
+                        break;
+                    }
+                }
+            } else {
+                currentLine.pop();
+                state.col = Math.max(0, state.col - 1);
+            }
+
+            renderPaper();
+            updateCarriagePosition(false);
+        }
+
+        function handleCarriageReturn() {
+            audioEngine.playCarriageReturn();
+            state.lines.push([]);
+            state.currentLineIdx++;
+            state.col = 0;
+            state.bellRungOnLine = false;
+
+            renderPaper();
+            updateCarriagePosition(true);
+        }
+
+        function handleTab() {
+            const spacesToAdd = Math.min(4, MAX_COLS - state.col);
+            for (let i = 0; i < spacesToAdd; i++) {
+                typeCharacter(' ');
+            }
+        }
+
+        // =========================================================================
+        // 6. PHYSICAL KEYBOARD INPUT & AUTO-FOCUS HANDLERS
+        // =========================================================================
+        // Clicking anywhere on the paper or chassis focuses the window for immediate typing
+        document.querySelector('main').addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            window.focus();
+        });
+
+        // Physical Keyboard Listener
+        document.addEventListener('mousedown', (e) => {
+            if (!e.target.closest || !e.target.closest('.typo-head-wrap')) {
+                document.getElementById('typoHeading')?.blur();
+                document.getElementById('typoSub')?.blur();
+                window.focus();
+            }
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.id === 'typoHeading' || e.target.id === 'typoSub')) {
+                if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (typeof audioEngine !== 'undefined' && audioEngine.playCarriageReturn) audioEngine.playCarriageReturn();
+                        const sheet = document.getElementById('paperSheet');
+                        if (e.target.id === 'typoHeading') {
+                            if (sheet && Number(sheet.dataset.feed || 0) < 1) sheet.dataset.feed = '1';
+                            document.getElementById('typoSub')?.focus();
+                        } else {
+                            if (sheet) sheet.dataset.feed = '2';
+                            e.target.blur();
+                            window.focus();
+                        }
+                    } else if (e.code === 'Space' || e.key === 'Backspace' || e.key.length === 1) {
+                        if (typeof audioEngine !== 'undefined' && audioEngine.playKeystroke) audioEngine.playKeystroke(e.code === 'Space');
+                        if (e.key.length === 1 && e.code !== 'Space') triggerTypebarStrike(e.key.charCodeAt(0));
+                    }
+                }
+                return;
+            }
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                typeCharacter(' ');
+                return;
+            }
+
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                handleBackspace();
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleCarriageReturn();
+                return;
+            }
+
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                handleTab();
+                return;
+            }
+
+            // Printable single characters
+            if (e.key.length === 1) {
+                e.preventDefault();
+                typeCharacter(e.key);
+            }
+        });
+
+        // Clicking the Return Lever on the carriage triggers Carriage Return
+        returnLever.addEventListener('click', () => {
+            handleCarriageReturn();
+        });
+
+        // =========================================================================
+        // 7. COMPACT SINGLE-LINE ICON CONTROLS
+        // =========================================================================
+        const backBtn = document.getElementById('backBtn');
+        backBtn.addEventListener('click', () => {
+            window.parent.postMessage('notes-back', '*');
+        });
+
+        const inkBlackBtn = document.getElementById('inkBlackBtn');
+        const inkRedBtn = document.getElementById('inkRedBtn');
+
+        inkBlackBtn.addEventListener('click', () => {
+            state.inkColor = 'black';
+            document.documentElement.style.setProperty('--typo-ink', '#111111');
+            inkBlackBtn.className = 'ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center bg-[#292524] border border-[#e5c158]/70 transition cursor-pointer';
+            inkRedBtn.className = 'ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center border border-transparent hover:border-[#f87171]/50 transition cursor-pointer';
+            showToast('Black Ink Ribbon');
+        });
+
+        inkRedBtn.addEventListener('click', () => {
+            state.inkColor = 'red';
+            document.documentElement.style.setProperty('--typo-ink', '#9e221b');
+            inkRedBtn.className = 'ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center bg-[#450a0a] border border-[#f87171]/80 transition cursor-pointer';
+            inkBlackBtn.className = 'ribbon-dot-btn w-6 h-6 rounded flex items-center justify-center border border-transparent hover:border-[#e5c158]/50 transition cursor-pointer';
+            showToast('Red Ink Ribbon');
+        });
+
+        // Backspace Mode Toggle (Icon-only: Eraser vs X-Overstrike)
+        const backspaceModeBtn = document.getElementById('backspaceModeBtn');
+        const backspaceModeIcon = document.getElementById('backspaceModeIcon');
+        backspaceModeBtn.addEventListener('click', () => {
+            if (state.backspaceMode === 'clean') {
+                state.backspaceMode = 'overstrike';
+                backspaceModeBtn.classList.add('active');
+                backspaceModeBtn.setAttribute('data-tip', 'Erase Mode: X-Overstrike');
+                backspaceModeIcon.setAttribute('data-lucide', 'x-square');
+                backspaceModeIcon.classList.remove('text-[#e5c158]');
+                showToast('Erase Mode: X-Overstrike');
+            } else {
+                state.backspaceMode = 'clean';
+                backspaceModeBtn.classList.remove('active');
+                backspaceModeBtn.setAttribute('data-tip', 'Erase Mode: Clean');
+                backspaceModeIcon.setAttribute('data-lucide', 'eraser');
+                backspaceModeIcon.classList.add('text-[#e5c158]');
+                showToast('Erase Mode: Clean');
+            }
+            lucide.createIcons();
+            const initSheet = document.getElementById('paperSheet');
+            if (initSheet && window.innerWidth <= 768) initSheet.dataset.feed = '0';
+            setTimeout(() => {
+                const h = document.getElementById('typoHeading');
+                if (h && !h.value) { try { h.focus({ preventScroll: true }); } catch (e) {} }
+            }, 120);
+        });
+        // Vintage Typeface Cycler (English + Old Vintage Bangla fonts)
+        const typefaces = [
+            { name: 'Special Elite',      css: "'Special Elite', 'Tiro Bangla', 'Noto Serif Bengali', cursive" },
+            { name: 'Courier Prime',      css: "'Courier Prime', 'Noto Serif Bengali', monospace" },
+            { name: 'Cutive Mono',        css: "'Cutive Mono', 'Noto Serif Bengali', monospace" },
+            { name: 'IM Fell English',    css: "'IM Fell English', 'Tiro Bangla', serif" },
+            { name: 'Libre Baskerville',  css: "'Libre Baskerville', 'Tiro Bangla', serif" },
+            { name: 'UnifrakturMaguntia', css: "'UnifrakturMaguntia', 'Galada', serif" },
+            { name: 'Cormorant Garamond', css: "'Cormorant Garamond', 'Tiro Bangla', serif" },
+            { name: 'La Belle Aurore',    css: "'La Belle Aurore', 'Galada', cursive" },
+            { name: 'Homemade Apple',     css: "'Homemade Apple', 'Galada', cursive" },
+            { name: 'Pinyon Script',      css: "'Pinyon Script', 'Galada', cursive" },
+            { name: 'বাংলা · ভিন্টেজ তিরো',  css: "'Tiro Bangla', 'Noto Serif Bengali', serif" },
+            { name: 'বাংলা · অ্যান্টিক সেরিফ', css: "'Noto Serif Bengali', 'Tiro Bangla', serif" },
+            { name: 'বাংলা · ক্যালিগ্রাফি',   css: "'Galada', 'Tiro Bangla', cursive" }
+        ];
+        let currentFontIdx = 0;
+        const fontCycleBtn = document.getElementById('fontCycleBtn');
+
+        fontCycleBtn.addEventListener('click', () => {
+            currentFontIdx = (currentFontIdx + 1) % typefaces.length;
+            const selected = typefaces[currentFontIdx];
+            document.documentElement.style.setProperty('--typo-font', selected.css);
+            paperLines.style.fontFamily = selected.css;
+            fontCycleBtn.setAttribute('data-tip', `Typeface: ${selected.name}`);
+            showToast(`Typeface: ${selected.name}`);
+        });
+
+        // Sound Toggle (Icon-only)
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        soundToggleBtn.addEventListener('click', () => {
+            audioEngine.muted = !audioEngine.muted;
+            if (audioEngine.muted) {
+                soundToggleBtn.classList.remove('active');
+                soundToggleBtn.setAttribute('data-tip', 'Sound: Muted');
+                soundIcon.setAttribute('data-lucide', 'volume-x');
+                showToast('Mechanical audio muted');
+            } else {
+                soundToggleBtn.classList.add('active');
+                soundToggleBtn.setAttribute('data-tip', 'Sound: On');
+                soundIcon.setAttribute('data-lucide', 'volume-2');
+                audioEngine.playKeystroke(false);
+                showToast('Mechanical audio enabled');
+            }
+            lucide.createIcons();
+            const initSheet = document.getElementById('paperSheet');
+            if (initSheet && window.innerWidth <= 768) initSheet.dataset.feed = '0';
+            setTimeout(() => {
+                const h = document.getElementById('typoHeading');
+                if (h && !h.value) { try { h.focus({ preventScroll: true }); } catch (e) {} }
+            }, 120);
+        });
+
+        // Load Fresh Sheet of Paper
+        document.getElementById('newPaperBtn').addEventListener('click', () => {
+            audioEngine.playCarriageReturn();
+            paperSheet.classList.remove('loading-new');
+            void paperSheet.offsetWidth;
+            paperSheet.classList.add('loading-new');
+
+            state.lines = [[]];
+            state.currentLineIdx = 0;
+            state.col = 0;
+            state.bellRungOnLine = false;
+            state.hasStartedTyping = false;
+            placeholderHint.style.opacity = '1';
+
+            renderPaper();
+            updateCarriagePosition(true);
+            showToast('Loaded a fresh sheet of vintage wood-pulp paper');
+        });
+
+        // Download as .TXT
+        // Export Aged Vintage Wood-Pulp Paper Sheet as High-Resolution PNG Canvas Image
+        document.getElementById('exportPngBtn').addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            const paddingX = 72;
+            const paddingY = 82;
+            const lineHeight = 36;
+            const charAdvance = 13.2;
+
+            canvas.width = paddingX * 2 + Math.ceil(MAX_COLS * charAdvance);
+            canvas.height = Math.max(540, paddingY * 2 + state.lines.length * lineHeight);
+
+            const ctx = canvas.getContext('2d');
+
+            // 1. Rich warm kraft-brown / sepia-amber wood-pulp base gradient
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#d8b47f');
+            grad.addColorStop(0.45, '#cfa872');
+            grad.addColorStop(0.8, '#c2975e');
+            grad.addColorStop(1, '#b4874e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Subtle wood-grain striations across the sheet
+            ctx.fillStyle = 'rgba(84, 53, 24, 0.045)';
+            for (let x = 0; x < canvas.width; x += 6) {
+                ctx.fillRect(x, 0, 1, canvas.height);
+            }
+            ctx.fillStyle = 'rgba(92, 58, 26, 0.03)';
+            for (let y = 0; y < canvas.height; y += 4) {
+                ctx.fillRect(0, y, canvas.width, 1);
+            }
+
+            // 3. Deterministic organic wood-pulp speckles & fiber flecks
+            const totalSpeckles = Math.floor((canvas.width * canvas.height) / 420);
+            for (let i = 0; i < totalSpeckles; i++) {
+                const sx = ((i * 7393) % canvas.width);
+                const sy = ((i * 4219 + Math.floor(i / 17) * 31) % canvas.height);
+                const isDark = i % 3 !== 0;
+                ctx.fillStyle = isDark ? 'rgba(68, 42, 18, 0.16)' : 'rgba(242, 212, 165, 0.22)';
+                ctx.fillRect(sx, sy, (i % 2) + 1, 1);
+            }
+
+            // 4. Aged edge burning / vignette shadow around borders
+            const edgeVignette = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.34,
+                canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.72
+            );
+            edgeVignette.addColorStop(0, 'rgba(96, 63, 28, 0)');
+            edgeVignette.addColorStop(1, 'rgba(82, 51, 20, 0.38)');
+            ctx.fillStyle = edgeVignette;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#9c7240';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+            // 5. Header watermark stamp
+            ctx.fillStyle = 'rgba(77, 51, 25, 0.72)';
+            ctx.font = 'bold 12px "Special Elite", "Courier Prime", monospace';
+            ctx.fillText('UNDERWOOD STANDARD • WOOD-PULP PARCHMENT MANUSCRIPT', paddingX, 46);
+
+            // 6. Render each character with its actual ribbon ink color, jitter, wear & overstrike
+            const selectedFont = typefaces[currentFontIdx].css;
+            ctx.font = `22px ${selectedFont}`;
+
+            state.lines.forEach((line, rIdx) => {
+                const baseY = paddingY + rIdx * lineHeight;
+                line.forEach((cell, cIdx) => {
+                    const x = paddingX + cIdx * charAdvance;
+                    const y = baseY + (cell.jitterY || 0) * 1.2;
+                    ctx.save();
+                    ctx.globalAlpha = cell.wear || 0.94;
+                    ctx.translate(x + charAdvance / 2, y - 6);
+                    ctx.rotate(((cell.jitterRot || 0) * Math.PI) / 180);
+                    ctx.fillStyle = cell.ink === 'red' ? '#8c1912' : '#18110b';
+                    ctx.shadowColor = cell.ink === 'red' ? 'rgba(135, 22, 16, 0.38)' : 'rgba(24, 15, 8, 0.38)';
+                    ctx.shadowBlur = 0.8;
+                    ctx.fillText(cell.char, -charAdvance / 2, 6);
+                    if (cell.effect === 'overstrike') {
+                        ctx.fillText('X', -charAdvance / 2, 6);
+                    }
+                    ctx.restore();
+                });
+            });
+
+            const link = document.createElement('a');
+            link.download = `typewriter-woodpaper-${new Date().toISOString().slice(0,10)}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Exported vintage wood-paper sheet as PNG image');
+        });
+
+        // =========================================================================
+        // 8. BOOTSTRAP APPLICATION
+        // =========================================================================
+        buildTypebarBasket();
+        renderPaper();
+        updateCarriagePosition(false);
+        lucide.createIcons();
+        window.addEventListener('resize', () => updateCarriagePosition(false));
+    </script>
+<button id="typoSaveBtn" type="button">Save</button>
+<script>
+(function(){
+  var btn = document.getElementById('typoSaveBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var h = (document.getElementById('typoHeading')?.value || '').trim();
+    var s = (document.getElementById('typoSub')?.value || '').trim();
+    var body = (typeof state !== 'undefined' && Array.isArray(state.lines))
+      ? state.lines.map(function (ln) { return ln.map(function (c) { return c.char; }).join(''); }).join('\n').trim()
+      : '';
+    if (!h && !s && !body) {
+      if (typeof showToast === 'function') showToast('Write something first');
+      return;
+    }
+    var fullBody = s ? (s + (body ? '\n\n' + body : '')) : body;
+    btn.textContent = 'SAVING...';
+    btn.disabled = true;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'wf-save-note',
+        title: h || 'Typewriter Note',
+        content: fullBody || h,
+        noteType: 'typo'
+      }, '*');
+    } else {
+      btn.textContent = 'SAVED';
+      setTimeout(function () { btn.textContent = 'SAVE'; btn.disabled = false; }, 1200);
+    }
+  });
+})();
+</script>
+</body>
+</html>

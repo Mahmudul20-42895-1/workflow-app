@@ -1,0 +1,601 @@
+﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bulb Notepad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Caveat:wght@500;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Outfit:wght@400;500&family=Galada&family=Atma:wght@400;500;600&family=Mina:wght@400;700&family=Tiro+Bangla:ital@0;1&family=Noto+Serif+Bengali:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: a black room. A rail runs along the ceiling and one pendant bulb hangs from it.
+   The cord's length is the caret's depth, so it gets longer as the writing goes down the page.
+   Only the words near the bulb are lit. */
+:root {
+  --ground: #000000;
+  --bulb: #ffd35c;
+  --lit: #ffeab0;
+  --glow: 255, 200, 70;
+  --ghost: rgba(255, 226, 150, 0.13);
+  --hud: #a89868;
+  --hud-line: #3a3118;
+  --rail: #3a3320;
+  --font-text: 'Dancing Script', 'Caveat', 'Noto Serif Bengali', cursive;
+  --font-ui: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --fs: 27px;
+  --lh: 42px;
+  color-scheme: dark;
+}
+@media (max-width: 520px) {
+  :root { --fs: 24px; --lh: 38px; }
+}
+html, body { background: var(--ground); scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, #doc::-webkit-scrollbar, #pad::-webkit-scrollbar { display: none; width: 0; height: 0; }
+body { margin: 0; color: var(--lit); }
+
+#doc { position: relative; min-height: 100vh; overflow-x: hidden; }
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: 112px;
+  padding-bottom: 45vh;
+  box-sizing: border-box;
+}
+
+.field { position: relative; --lx: 50%; --ly: 0px; }
+
+/* Title row, date and subtitle. Always faintly readable, brighter near the bulb. */
+.head {
+  --hx: 50%; --hy: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid rgba(255, 214, 120, 0.6);
+  -webkit-mask-image: radial-gradient(circle 480px at var(--hx) var(--hy), #000 0%, #000 24%, rgba(0,0,0,0.75) 46%, rgba(0,0,0,0.45) 74%, rgba(0,0,0,0.32) 100%);
+  mask-image: radial-gradient(circle 480px at var(--hx) var(--hy), #000 0%, #000 24%, rgba(0,0,0,0.75) 46%, rgba(0,0,0,0.45) 74%, rgba(0,0,0,0.32) 100%);
+}
+.titlerow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.head input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--lit);
+  caret-color: var(--bulb);
+  outline: none;
+  text-shadow: 0 0 18px rgba(var(--glow), 0.6), 0 0 3px rgba(var(--glow), 0.45);
+  letter-spacing: 0;
+}
+.head input:focus { border-bottom-color: rgba(255, 211, 92, 0.55); }
+.head input::placeholder { color: rgba(255, 234, 176, 0.55); text-shadow: none; opacity: 1; font-style: italic; }
+.f-title { flex: 1 1 200px; font: 500 34px / 1.25 var(--font-text); }
+.f-date { flex: 0 0 auto; margin-left: auto; font: 500 14px / 1.5 var(--font-text); }
+.f-sub { width: 100%; font: italic 400 19px / 1.45 var(--font-text); }
+@media (max-width: 520px) {
+  .f-title { font-size: 26px; }
+  .f-sub { font-size: 17px; }
+}
+
+.layer, #pad {
+  font: 400 var(--fs) / var(--lh) var(--font-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  letter-spacing: 0;
+  tab-size: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.layer { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+.ghost {
+  color: var(--ghost);
+  /* ruled notebook lines, one per text line */
+  background-image: linear-gradient(to bottom, transparent calc(var(--lh) - 1px), rgba(255, 226, 150, 0.08) calc(var(--lh) - 1px));
+  background-size: 100% var(--lh);
+}
+.lit {
+  color: var(--lit);
+  text-shadow: 0 0 20px rgba(var(--glow), 0.7), 0 0 3px rgba(var(--glow), 0.55);
+  /* the same ruled lines, lit by the bulb */
+  background-image: linear-gradient(to bottom, transparent calc(var(--lh) - 1px), rgba(255, 214, 120, 0.5) calc(var(--lh) - 1px));
+  background-size: 100% var(--lh);
+  -webkit-mask-image: radial-gradient(circle 480px at var(--lx) var(--ly), #000 0%, #000 24%, rgba(0,0,0,0.7) 46%, rgba(0,0,0,0.28) 74%, transparent 100%);
+  mask-image: radial-gradient(circle 480px at var(--lx) var(--ly), #000 0%, #000 24%, rgba(0,0,0,0.7) 46%, rgba(0,0,0,0.28) 74%, transparent 100%);
+}
+.ph { opacity: 0.65; font-style: italic; }
+
+#pad {
+  position: relative;
+  display: block;
+  min-height: 55vh;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--bulb);
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  border-radius: 0;
+}
+#pad::selection { background: rgba(255, 205, 70, 0.35); color: transparent; }
+
+#rig {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.rail { stroke: var(--rail); stroke-width: 2; }
+.cord { stroke: #6b6040; stroke-width: 2.4; stroke-linecap: round; }
+.cord-hi { stroke: #b3a272; stroke-width: 0.8; stroke-opacity: 0.6; }
+.slider { fill: #6b5c32; }
+
+.hud {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-top: 10px;
+  pointer-events: none;
+  font: 400 12px / 1.4 var(--font-ui);
+  color: var(--hud);
+  letter-spacing: 0.04em;
+}
+.hud > * { pointer-events: auto; }
+.hud .meta { display: flex; gap: 14px; flex-wrap: wrap; }
+.hud button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--hud);
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.hud button:hover { color: var(--lit); border-color: #6b5a2e; }
+.hud button:focus-visible { outline: 2px solid var(--bulb); outline-offset: 2px; }
+</style>
+
+<div id="doc">
+  <svg id="rig" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="halo">
+        <stop offset="0" stop-color="#ffe08a" stop-opacity="0.5"></stop>
+        <stop offset="0.2" stop-color="#ffc83e" stop-opacity="0.24"></stop>
+        <stop offset="0.5" stop-color="#ffb52e" stop-opacity="0.08"></stop>
+        <stop offset="1" stop-color="#ff9d1a" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7a6a3e"></stop>
+        <stop offset="0.14" stop-color="#2e281a"></stop>
+        <stop offset="0.5" stop-color="#0c0b08"></stop>
+        <stop offset="0.86" stop-color="#2e281a"></stop>
+        <stop offset="1" stop-color="#7a6a3e"></stop>
+      </linearGradient>
+      <radialGradient id="glass" cx="0.4" cy="0.6" r="0.75">
+        <stop offset="0" stop-color="#fffcee"></stop>
+        <stop offset="0.5" stop-color="#ffeebe"></stop>
+        <stop offset="1" stop-color="#ffd37e"></stop>
+      </radialGradient>
+      <radialGradient id="core">
+        <stop offset="0" stop-color="#ffab2b" stop-opacity="0.8"></stop>
+        <stop offset="1" stop-color="#ffab2b" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <path id="rail" class="rail" fill="none" d="M0 3 H1280"></path>
+
+    <g id="swing" transform="translate(0,3)">
+      <line id="cord" class="cord" x1="0" y1="0" x2="0" y2="30"></line>
+      <line id="cordHi" class="cord-hi" x1="-0.6" y1="0" x2="-0.6" y2="30"></line>
+      <rect class="slider" x="-6" y="-3" width="12" height="6" rx="2"></rect>
+
+      <g id="bob" transform="translate(0,30)">
+        <circle cx="0" cy="28" r="330" fill="url(#halo)"></circle>
+        <g transform="scale(0.38)">
+
+        <!-- glass globe -->
+        <ellipse cx="0" cy="73" rx="29.5" ry="31" fill="url(#glass)"></ellipse>
+        <circle cx="0" cy="76" r="23" fill="url(#core)"></circle>
+
+        <!-- glass highlights and rim -->
+        <path d="M-23 68 C-24 55 -16 46 -6 43" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3.2" stroke-linecap="round"></path>
+        <path d="M21 56 C25 63 26 72 23 81" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="5" stroke-linecap="round"></path>
+        <ellipse cx="-13" cy="92" rx="8" ry="3" transform="rotate(-28 -13 92)" fill="#ffffff" fill-opacity="0.4"></ellipse>
+        <ellipse cx="0" cy="73" rx="29.5" ry="31" fill="none" stroke="#fff0c8" stroke-opacity="0.55" stroke-width="1"></ellipse>
+
+        <!-- ribbed socket -->
+        <rect x="-5.5" y="-2" width="11" height="11" fill="url(#metal)"></rect>
+        <path d="M-6 8 C-11 10 -17 16 -17 25 L17 25 C17 16 11 10 6 8 Z" fill="url(#metal)"></path>
+        <rect x="-17" y="25" width="34" height="15" fill="url(#metal)"></rect>
+        <path d="M-17 28.5 H17 M-17 32.5 H17 M-17 36.5 H17" stroke="#000" stroke-width="1.5"></path>
+        <path d="M-17 30 H17 M-17 34 H17 M-17 38 H17" stroke="#a8934e" stroke-width="0.8" stroke-opacity="0.55"></path>
+        <rect x="-18" y="40" width="36" height="4.5" rx="1.8" fill="#15130c"></rect>
+        <path d="M-16 40.6 H16" stroke="#a8934e" stroke-width="0.8" stroke-opacity="0.5"></path>
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <div class="wrap">
+    <div class="head" id="head">
+      <div class="titlerow">
+        <input id="title" class="f-title" type="text" placeholder="Title" aria-label="Title" autocomplete="off" spellcheck="false">
+        <input id="date" class="f-date" type="text" placeholder="Date" aria-label="Date" autocomplete="off" spellcheck="false">
+      </div>
+      <input id="sub" class="f-sub" type="text" placeholder="Subtitle" aria-label="Subtitle" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field" id="field">
+      <div class="layer ghost" id="ghost" aria-hidden="true"></div>
+      <div class="layer lit" id="lit" aria-hidden="true"></div>
+      <textarea id="pad" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="Notepad" rows="1"></textarea>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="meta"><span id="count">0 words</span><span id="saved"></span></div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <button id="fontBtn" type="button" title="Switch font style">Font: Signature</button>
+      <button id="toggle" type="button" aria-pressed="true" style="display:none;">Faint old text: on</button>
+      <button id="saveNoteBtn" type="button" style="background:rgba(255,211,92,.18);border-color:rgba(255,211,92,.55);color:#ffe49c;font-weight:600;">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'bulb-notepad-v1'; var WFLS=(function(){try{if(window.parent!==window&&window.parent.localStorage)return window.parent.localStorage}catch(e){}return {getItem:function(){return null},setItem:function(){},removeItem:function(){}}})();
+  var PH = 'Start writing. The light follows your words.';
+  var BULB_D = 28;
+  function $(id) { return document.getElementById(id); }
+  var pad = $('pad'), lit = $('lit'), ghost = $('ghost'), field = $('field'), doc = $('doc');
+  var head = $('head'), titleEl = $('title'), subEl = $('sub'), dateEl = $('date');
+  var swing = $('swing'), bob = $('bob'), cord = $('cord'), cordHi = $('cordHi'), rail = $('rail');
+  var W = doc.clientWidth || 1280;
+  // The ceiling wire sags under gravity: a parabola that is lowest in the middle.
+  function sagDepth() { return Math.min(30, W * 0.024); }
+  function sagAt(x) {
+    var u = Math.max(0, Math.min(1, x / W));
+    return 4 * sagDepth() * u * (1 - u);
+  }
+  function drawRail() {
+    rail.setAttribute('d', 'M0 3 Q ' + (W / 2) + ' ' + (3 + 2 * sagDepth()) + ' ' + W + ' 3');
+  }
+  var count = $('count'), saved = $('saved'), toggle = $('toggle');
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function get(k) { try { return WFLS.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { WFLS.setItem(k, v); return true; } catch (e) { return false; } }
+
+  pad.value = get(KEY) || '';
+  titleEl.value = get(KEY + '-title') || '';
+  subEl.value = get(KEY + '-sub') || '';
+  var storedDate = get(KEY + '-date');
+  var dateTouched = storedDate !== null;
+  dateEl.value = storedDate !== null ? storedDate : new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+  var mctx = document.createElement('canvas').getContext('2d');
+  function fontOf(el) {
+    var cs = getComputedStyle(el);
+    mctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return cs;
+  }
+  function sizeDate() {
+    fontOf(dateEl);
+    dateEl.style.width = Math.ceil(mctx.measureText(dateEl.value || 'Date').width) + 8 + 'px';
+  }
+  function headerFocus() {
+    var a = document.activeElement;
+    return (a === titleEl || a === subEl || a === dateEl) ? a : null;
+  }
+  function inputCaret(inp) {
+    var cs = fontOf(inp);
+    var pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+    var w = mctx.measureText(inp.value.slice(0, pos)).width;
+    var r = inp.getBoundingClientRect();
+    return { x: r.left + (parseFloat(cs.paddingLeft) || 0) + w - inp.scrollLeft, y: r.top + window.scrollY + r.height / 2 };
+  }
+  var faint = get(KEY + '-faint') !== 'off';
+  function applyFaint() {
+    ghost.hidden = !faint;
+    toggle.setAttribute('aria-pressed', faint ? 'true' : 'false');
+    toggle.textContent = 'Faint old text: ' + (faint ? 'on' : 'off');
+  }
+  applyFaint();
+
+  // px: where the cord leaves the rail. th: swing angle, positive = bulb to the right.
+  // L: cord length. tx / tL: where the caret says they should be.
+  var st = { px: 0, pv: 0, th: 0, om: 0, L: 10, Lv: 0, tx: 0, tL: 60, ready: false, run: false, last: 0 };
+  var geom = { left: 0, top: 0, hLeft: 0, hTop: 0 };
+  var lastV = null, lastPos = -1, mk = null, saveTimer = 0;
+
+  function lineH() { return parseFloat(getComputedStyle(pad).lineHeight) || 40; }
+
+  function rebuildLit(v, pos) {
+    lit.textContent = '';
+    lit.appendChild(document.createTextNode(v.slice(0, pos)));
+    mk = document.createElement('span');
+    // The marker holds the character after the caret, so it always has a real box to measure.
+    var next = pos < v.length ? String.fromCodePoint(v.codePointAt(pos)) : '';
+    var skip = 0;
+    if (next && next !== '\n' && next !== '\r') { mk.textContent = next; skip = next.length; }
+    else { mk.textContent = '\u200B'; }
+    lit.appendChild(mk);
+    if (v === '') {
+      var ph = document.createElement('span');
+      ph.className = 'ph';
+      ph.textContent = PH;
+      lit.appendChild(ph);
+    } else {
+      lit.appendChild(document.createTextNode(v.slice(pos + skip) + '\u200B'));
+    }
+  }
+
+  function keepVisible(cy, lh) {
+    var top = window.scrollY, bot = top + window.innerHeight;
+    var need = cy + lh * 3;
+    if (need > bot) window.scrollTo(0, need - window.innerHeight);
+    else if (cy - lh * 5 < top) window.scrollTo(0, Math.max(0, cy - lh * 5));
+  }
+
+  function updateHud(v) {
+    var words = (v.trim().match(/\S+/g) || []).length;
+    count.textContent = words + (words === 1 ? ' word' : ' words');
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var ok = put(KEY, pad.value);
+      put(KEY + '-title', titleEl.value);
+      put(KEY + '-sub', subEl.value);
+      if (dateTouched) put(KEY + '-date', dateEl.value);
+      saved.textContent = ok ? 'Saved in this browser' : '';
+    }, 400);
+  }
+
+  function layout(typed) {
+    var v = pad.value;
+    var pos = pad.selectionStart;
+    if (pos == null) pos = v.length;
+    if (v !== lastV) ghost.textContent = v + '\u200B';
+    if (v !== lastV || pos !== lastPos || !mk) rebuildLit(v, pos);
+    if (v !== lastV) updateHud(v);
+    lastV = v; lastPos = pos;
+
+    pad.style.height = 'auto';
+    pad.style.height = Math.max(pad.scrollHeight, Math.round(window.innerHeight * 0.55)) + 'px';
+
+    var r = mk.getBoundingClientRect(), f = field.getBoundingClientRect();
+    geom.left = f.left;
+    geom.top = f.top + window.scrollY;
+    var hr = head.getBoundingClientRect();
+    geom.hLeft = hr.left;
+    geom.hTop = hr.top + window.scrollY;
+    var cx = r.left, cy = r.top + window.scrollY + r.height / 2, lh = lineH();
+    var hf = headerFocus();
+    if (hf) { var hc = inputCaret(hf); cx = hc.x; cy = hc.y; }
+    W = doc.clientWidth || W;
+    drawRail();
+    var bxTarget = cx;
+    if (W <= 600) {
+      bxTarget = Math.min(Math.max(cx + 70, W * 0.60), W - 46);
+    }
+    st.tx = bxTarget;
+    // The bulb hangs about a line and a half above the one being written, below the sagging wire.
+    st.tL = Math.max(cy - Math.round(lh * 1.5) - 3 - sagAt(bxTarget) - BULB_D, 14);
+    if (!st.ready) { st.px = bxTarget; st.ready = true; }
+    if (reduce) { st.px = st.tx; st.L = st.tL; st.th = 0; st.om = 0; st.pv = 0; st.Lv = 0; }
+    if (typed) keepVisible(cy, lh);
+    wake();
+  }
+
+  function paint(t) {
+    var D = st.L + BULB_D;
+    var ay = 3 + sagAt(st.px);
+    var amb = 0;
+    if (!reduce) {
+      amb = (0.011 * Math.sin(t / 1400) + 0.006 * Math.sin(t / 830 + 1.3)) * Math.min(1.2, 170 / D);
+    }
+    var a = st.th + amb;
+    // SVG rotate() is clockwise on screen, which swings the bulb left, so the sign is flipped.
+    swing.setAttribute('transform', 'translate(' + st.px.toFixed(2) + ',' + ay.toFixed(2) + ') rotate(' + (-a * 180 / Math.PI).toFixed(3) + ')');
+    bob.setAttribute('transform', 'translate(0,' + st.L.toFixed(2) + ')');
+    var y2 = st.L.toFixed(2);
+    cord.setAttribute('y2', y2);
+    cordHi.setAttribute('y2', y2);
+    var bx = st.px + D * Math.sin(a);
+    var by = ay + D * Math.cos(a);
+    field.style.setProperty('--lx', (bx - geom.left).toFixed(1) + 'px');
+    field.style.setProperty('--ly', (by - geom.top + 36).toFixed(1) + 'px');
+    head.style.setProperty('--hx', (bx - geom.hLeft).toFixed(1) + 'px');
+    head.style.setProperty('--hy', (by - geom.hTop + 36).toFixed(1) + 'px');
+  }
+
+  function frame(t) {
+    var dt = Math.min(Math.max((t - st.last) / 1000, 0.001), 1 / 30);
+    st.last = t;
+
+    // The rail carriage glides toward the caret.
+    var k = 60, c = 2 * Math.sqrt(k);
+    var ap = k * (st.tx - st.px) - c * st.pv;
+    st.pv += ap * dt;
+    st.px += st.pv * dt;
+
+    // The cord pays out with a small bounce.
+    var kl = 70, cl = 1.5 * Math.sqrt(kl);
+    var al = kl * (st.tL - st.L) - cl * st.Lv;
+    st.Lv += al * dt;
+    st.L += st.Lv * dt;
+    if (st.L < 6) st.L = 6;
+
+    // The bulb is a pendulum hanging from the carriage, so it lags and swings when the carriage moves.
+    var D = st.L + BULB_D;
+    var apc = Math.max(-2500, Math.min(2500, ap));
+    var n = 4, h = dt / n;
+    for (var i = 0; i < n; i++) {
+      var acc = -(1500 / D) * Math.sin(st.th) - (apc / D) * Math.cos(st.th) - 0.9 * st.om;
+      st.om += acc * h;
+      st.th += st.om * h;
+    }
+    if (st.th > 0.5) { st.th = 0.5; st.om *= -0.3; }
+    if (st.th < -0.5) { st.th = -0.5; st.om *= -0.3; }
+
+    paint(t);
+
+    if (reduce) {
+      var calm = Math.abs(st.tx - st.px) < 0.05 && Math.abs(st.tL - st.L) < 0.05;
+      if (calm) { st.run = false; return; }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function wake() {
+    if (st.run) return;
+    st.run = true;
+    st.last = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  var pending = false;
+  function soon() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; layout(false); });
+  }
+
+  pad.addEventListener('input', function () { layout(true); scheduleSave(); });
+  ['keyup', 'click', 'mouseup', 'focus', 'select'].forEach(function (ev) { pad.addEventListener(ev, soon); });
+  document.addEventListener('selectionchange', function () { if (document.activeElement === pad || headerFocus()) soon(); });
+  [titleEl, subEl, dateEl].forEach(function (el) {
+    ['keyup', 'click', 'mouseup', 'focus', 'blur', 'select'].forEach(function (ev) { el.addEventListener(ev, soon); });
+    el.addEventListener('input', function () {
+      if (el === dateEl) { dateTouched = true; sizeDate(); }
+      layout(true);
+      scheduleSave();
+    });
+  });
+  function enterTo(el, target) {
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); target.focus(); }
+    });
+  }
+  enterTo(titleEl, subEl);
+  enterTo(subEl, pad);
+  enterTo(dateEl, pad);
+  window.addEventListener('resize', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { sizeDate(); soon(); });
+
+  doc.addEventListener('mousedown', function (e) {
+    if (e.target === pad || e.target.tagName === 'INPUT' || (e.target.closest && e.target.closest('button'))) return;
+    e.preventDefault();
+    pad.focus();
+    var n = pad.value.length;
+    pad.setSelectionRange(n, n);
+    soon();
+  });
+
+  toggle.addEventListener('click', function () {
+    faint = !faint;
+    put(KEY + '-faint', faint ? 'on' : 'off');
+    applyFaint();
+  });
+
+  // Stylish Font Switcher (English + Spin/Pechano Bangla fonts)
+  var FONTS = [
+    { name: 'Signature',     fam: "'Dancing Script', 'Galada', 'Noto Serif Bengali', cursive" },
+    { name: 'Royal',         fam: "'Great Vibes', 'Galada', 'Noto Serif Bengali', cursive" },
+    { name: 'Journal',       fam: "'Caveat', 'Atma', 'Noto Serif Bengali', cursive" },
+    { name: 'Editorial',     fam: "'Playfair Display', 'Tiro Bangla', 'Noto Serif Bengali', serif" },
+    { name: 'Minimal',       fam: "'Outfit', 'Mina', sans-serif" },
+    { name: 'বাংলা · গালদা', fam: "'Galada', 'Atma', cursive" },
+    { name: 'বাংলা · আত্মা', fam: "'Atma', 'Galada', cursive" },
+    { name: 'বাংলা · মিনা',  fam: "'Mina', 'Tiro Bangla', sans-serif" }
+  ];
+  var fontBtn = $('fontBtn');
+  var fontIdx = Math.max(0, Math.min(FONTS.length - 1, +(get(KEY + '-font') || 0) || 0));
+  function applyFont() {
+    var f = FONTS[fontIdx] || FONTS[0];
+    document.documentElement.style.setProperty('--font-text', f.fam);
+    if (fontBtn) fontBtn.textContent = 'Font: ' + f.name;
+    var reflow = function () {
+      requestAnimationFrame(function () {
+        sizeDate();
+        layout(false);
+      });
+    };
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('24px ' + f.fam.split(',')[0]).then(reflow, reflow);
+    } else {
+      reflow();
+    }
+  }
+  if (fontBtn) {
+    fontBtn.addEventListener('click', function () {
+      fontIdx = (fontIdx + 1) % FONTS.length;
+      put(KEY + '-font', String(fontIdx));
+      applyFont();
+    });
+  }
+  applyFont();
+
+  var saveNoteBtn = $('saveNoteBtn');
+  if (saveNoteBtn) {
+    saveNoteBtn.addEventListener('click', function () {
+      var t = (titleEl.value || '').trim();
+      var s = (subEl.value || '').trim();
+      var b = (pad.value || '').trim();
+      if (!t && !b) {
+        saved.textContent = 'Write something first';
+        return;
+      }
+      put(KEY, pad.value);
+      put(KEY + '-title', titleEl.value);
+      put(KEY + '-sub', subEl.value);
+      put(KEY + '-date', dateEl.value);
+      saveNoteBtn.textContent = 'Saving...';
+      saveNoteBtn.disabled = true;
+      var bodyText = s ? (s + '\n\n' + b) : b;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'wf-save-note',
+          title: t || 'Untitled Note',
+          content: bodyText || t,
+          noteType: 'bulb'
+        }, '*');
+      } else {
+        saved.textContent = 'Saved';
+        saveNoteBtn.textContent = 'Saved ✓';
+        setTimeout(function () { saveNoteBtn.textContent = 'Save'; saveNoteBtn.disabled = false; }, 1200);
+      }
+    });
+  }
+
+  sizeDate();
+  layout(false);
+  try { pad.focus({ preventScroll: true }); } catch (e) {}
+  if (pad.value) saved.textContent = 'Saved in this browser';
+})();
+</script>
+
+</body></html>
