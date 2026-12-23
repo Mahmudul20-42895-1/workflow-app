@@ -12,6 +12,11 @@ mkdir -p /var/www/html/storage/framework/sessions \
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
+# Ensure APP_KEY is a valid Laravel base64 32-byte key (Render generateValue creates a plain string)
+if [[ -z "${APP_KEY:-}" || "${APP_KEY}" != base64:* ]]; then
+    export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+fi
+
 php artisan storage:link || true
 php artisan config:clear || true
 php artisan migrate --force || echo "WARNING: migrate --force failed; check DB_URL in Render Environment"
