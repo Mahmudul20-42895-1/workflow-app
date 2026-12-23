@@ -167,8 +167,8 @@
                 <section class="wm-sec">
                     <h2>Period</h2>
                     <div class="wm-grid">
-                        <label class="wm-f half">Start Date<input type="text" class="pick" id="wmStartDisp" data-pick="date" data-target="wmStartVal" inputmode="none" autocomplete="off" aria-haspopup="dialog" placeholder="Select date" required></label>
-                        <label class="wm-f half">End Date<input type="text" class="pick" id="wmEndDisp" data-pick="date" data-target="wmEndVal" inputmode="none" autocomplete="off" aria-haspopup="dialog" placeholder="Select date" required></label>
+                        <label class="wm-f half">Start Date<input type="text" class="pick" id="wmStartDisp" data-pick="date" data-target="wmStartVal" inputmode="none" autocomplete="off" aria-haspopup="dialog" placeholder="Select date" readonly></label>
+                        <label class="wm-f half">End Date<input type="text" class="pick" id="wmEndDisp" data-pick="date" data-target="wmEndVal" inputmode="none" autocomplete="off" aria-haspopup="dialog" placeholder="Select date" readonly></label>
                     </div>
                 </section>
 
@@ -217,10 +217,10 @@
                                 <option value="hourly">Hourly</option>
                             </select>
                         </label>
-                        <label class="wm-f half">Basic Salary<input type="number" inputmode="decimal" min="0" name="basic_salary" placeholder="0"></label>
-                        <label class="wm-f half">Allowance<input type="number" inputmode="decimal" min="0" name="allowance" placeholder="0"></label>
-                        <label class="wm-f half">Overtime Rate / hr<input type="number" inputmode="decimal" min="0" name="overtime_rate" placeholder="0"></label>
-                        <label class="wm-f half">Deduction<input type="number" inputmode="decimal" min="0" name="deduction" placeholder="0"></label>
+                        <label class="wm-f half">Basic Salary<input type="number" step="any" inputmode="decimal" min="0" name="basic_salary" placeholder="0"></label>
+                        <label class="wm-f half">Allowance<input type="number" step="any" inputmode="decimal" min="0" name="allowance" placeholder="0"></label>
+                        <label class="wm-f half">Overtime Rate / hr<input type="number" step="any" inputmode="decimal" min="0" name="overtime_rate" placeholder="0"></label>
+                        <label class="wm-f half">Deduction<input type="number" step="any" inputmode="decimal" min="0" name="deduction" placeholder="0"></label>
                         <label class="wm-f" style="display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:4px;cursor:pointer;">
                             <input type="checkbox" name="update_profile" value="1" style="width:16px;height:16px;margin:0;flex:0 0 16px;accent-color:#2dd4bf;">
                             <span style="font-size:12px;color:#cbd5e1;">Also update my profile</span>
@@ -865,6 +865,12 @@
       if (mobForm) {
         mobForm.addEventListener('submit', () => {
           try {
+            if (!mobForm.querySelector('input[name="weekly_off_days[]"]:checked')) {
+              const fri = mobForm.querySelector('input[name="weekly_off_days[]"][value="5"]');
+              if (fri) fri.checked = true;
+            }
+            const btn = mobForm.querySelector('.wm-submit');
+            if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
             const sal = parseFloat(mobForm.querySelector('[name="basic_salary"]')?.value) || 0;
             const allow = parseFloat(mobForm.querySelector('[name="allowance"]')?.value) || 0;
             const ded = parseFloat(mobForm.querySelector('[name="deduction"]')?.value) || 0;

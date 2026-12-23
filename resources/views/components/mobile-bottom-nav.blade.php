@@ -1,3 +1,4 @@
+@unless(request()->routeIs('setup.*'))
 @php
     $u = auth()->user();
     $prof = $u?->employeeProfile;
@@ -399,3 +400,4 @@
   })();
 })();
 </script>
+@endunless
