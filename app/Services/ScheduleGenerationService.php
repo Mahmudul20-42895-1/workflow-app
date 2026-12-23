@@ -81,7 +81,7 @@ class ScheduleGenerationService
 
             $period = CarbonPeriod::create($startDate, $endDate);
             $dayRecords = [];
-            $now = Carbon::now();
+            $now = Carbon::now()->toDateTimeString();
 
             foreach ($period as $date) {
                 $dayOfWeek = (int) $date->dayOfWeek; // 0=Sunday, 6=Saturday
@@ -134,7 +134,9 @@ class ScheduleGenerationService
                 }
             }
 
-            ScheduleDay::insert($dayRecords);
+            foreach (array_chunk($dayRecords, 50) as $chunk) {
+                ScheduleDay::insert($chunk);
+            }
 
             // Update setup completed flag in employee profile
             $user->employeeProfile()->updateOrCreate(
