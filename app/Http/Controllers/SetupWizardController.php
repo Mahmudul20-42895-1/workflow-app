@@ -130,15 +130,23 @@ class SetupWizardController extends Controller
         }
 
         // 4. Generate Schedule via Engine
-        $schedule = $this->generationService->generate($user, [
-            'title' => $request->schedule_title ?? ('Schedule ' . $startDate->format('M Y')),
-            'schedule_type' => $request->schedule_type,
-            'start_date' => $startDate->format('Y-m-d'),
-            'end_date' => $endDate->format('Y-m-d'),
-            'primary_shift_id' => $shift->id,
-            'weekly_off_days' => $request->weekly_off_days,
-            'shift_break_minutes' => $totalBreakMinutes,
-        ]);
+        try {
+            $schedule = $this->generationService->generate($user, [
+                'title' => $request->schedule_title ?? ('Schedule ' . $startDate->format('M Y')),
+                'schedule_type' => $request->schedule_type,
+                'start_date' => $startDate->format('Y-m-d'),
+                'end_date' => $endDate->format('Y-m-d'),
+                'primary_shift_id' => $shift->id,
+                'weekly_off_days' => $request->weekly_off_days,
+                'shift_break_minutes' => $totalBreakMinutes,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('SetupWizard generate failed: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            return back()->withInput()->withErrors(['setup' => 'Could not create schedule: ' . $e->getMessage()]);
+        }
 
         // Save employee & salary snapshot on this schedule only
         $schedule->update([

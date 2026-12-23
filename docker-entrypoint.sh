@@ -18,12 +18,11 @@ fi
 php artisan storage:link || true
 php artisan config:clear || true
 
-# Run migrations against Neon direct endpoint (strip -pooler for DDL reliability)
+# Use Neon direct endpoint (strip -pooler so native PostgreSQL prepared statements & transactions work reliably)
 if [[ -n "${DB_URL:-}" ]]; then
-    DB_URL="${DB_URL//-pooler/}" php artisan migrate --force || echo "WARNING: migrate --force failed"
-else
-    php artisan migrate --force || echo "WARNING: migrate --force failed"
+    export DB_URL="${DB_URL//-pooler/}"
 fi
+php artisan migrate --force || echo "WARNING: migrate --force failed"
 
 php artisan config:cache || true
 php artisan route:cache || true
