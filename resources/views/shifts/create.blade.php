@@ -709,7 +709,7 @@
         display: flex; flex-direction: row; align-items: baseline; gap: 6px; line-height: 1; z-index: 1;
       }
       .preview-card .value b {
-        font-size: 22cqw; font-weight: 400; margin-right: 0; font-variant-numeric: tabular-nums; color: #fff; letter-spacing: -0.02em;
+        font-size: clamp(44px, 18cqw, 72px); font-weight: 400; margin-right: 0; font-variant-numeric: tabular-nums; color: #fff; letter-spacing: -0.02em;
       }
       .preview-card .value span { font-size: calc(9px + 1.3cqw); position: relative; top: -2px; color: #94a3b8; }
       .preview-card .value span small { display: block; font-size: inherit; line-height: 1.25; margin-top: 2px; }
@@ -1509,7 +1509,7 @@
           const net = Math.max(0, gross - currentBreak);
 
           // Update right-hand live card
-          const netHours = +(net / 60).toFixed(2);
+          const netHours = Math.floor(net / 60);
           const netMinutes = net % 60;
           if (liveHours) liveHours.textContent = netHours;
           if (liveMins) liveMins.textContent = netMinutes > 0 ? (netMinutes + ' Min') : '';
