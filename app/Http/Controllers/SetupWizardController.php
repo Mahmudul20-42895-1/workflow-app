@@ -107,16 +107,20 @@ class SetupWizardController extends Controller
             );
         }
 
-        // 2. Save or update the configured Shift
-        $shift = $user->shifts()->create([
-            'shift_name' => $request->shift_name,
-            'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
-            'default_break_minutes' => $totalBreakMinutes,
-            'color_code' => $request->shift_color ?: '#0D9488',
-            'description' => $request->shift_description,
-            'is_active' => true,
-        ]);
+        // 2. Save or update the configured Shift (avoid duplicates on retry/re-submit)
+        $shift = $user->shifts()->updateOrCreate(
+            [
+                'shift_name' => $request->shift_name,
+                'start_time' => $request->start_time,
+                'end_time' => $request->end_time,
+            ],
+            [
+                'default_break_minutes' => $totalBreakMinutes,
+                'color_code' => $request->shift_color ?: '#0D9488',
+                'description' => $request->shift_description,
+                'is_active' => true,
+            ]
+        );
 
         // 3. Compute schedule date boundaries based on period choice
         $startDate = Carbon::parse($request->start_date);
