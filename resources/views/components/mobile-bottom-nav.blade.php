@@ -182,7 +182,7 @@
   .wf-nav button.active .wf-avatar { width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; }
   .wf-avatar img {
     width: 100% !important; height: 100% !important; min-width: 100% !important; min-height: 100% !important;
-    max-width: none !important; object-fit: cover !important; object-position: 50% 20% !important;
+    max-width: none !important; object-fit: cover !important; object-position: center !important;
     display: block !important; border-radius: 50% !important;
   }
   .wf-backdrop { position: fixed; z-index: 1000; inset: 0; background: rgba(2,27,77,.15); animation: wf-fade .22s ease-out; }

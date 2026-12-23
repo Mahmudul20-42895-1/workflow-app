@@ -276,10 +276,10 @@
 
         ctx.clearRect(0, 0, w, h);
 
-        // Draw image transformed
+        // Draw image transformed (multiply scale by dpr so Retina/iPhone preview matches finishCrop 1:1)
         ctx.save();
         ctx.translate(w / 2 + originX * dpr, h / 2 + originY * dpr);
-        ctx.scale(scale, scale);
+        ctx.scale(scale * dpr, scale * dpr);
         ctx.drawImage(currentImage, -currentImage.width / 2, -currentImage.height / 2);
         ctx.restore();
 
@@ -317,13 +317,9 @@
         const factor = 400 / CROP_SIZE;
 
         outCtx.save();
-        outCtx.translate(200, 200);
+        outCtx.translate(200 + originX * factor, 200 + originY * factor);
         outCtx.scale(scale * factor, scale * factor);
-        outCtx.drawImage(
-            currentImage,
-            -currentImage.width / 2 + (originX * factor) / (scale * factor),
-            -currentImage.height / 2 + (originY * factor) / (scale * factor)
-        );
+        outCtx.drawImage(currentImage, -currentImage.width / 2, -currentImage.height / 2);
         outCtx.restore();
 
         outCanvas.toBlob(blob => {
