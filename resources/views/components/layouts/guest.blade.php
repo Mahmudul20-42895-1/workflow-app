@@ -18,6 +18,25 @@
       ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
       @keyframes wfFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       main { animation: wfFadeIn .48s cubic-bezier(.22,1,.36,1) both; }
+      @media (max-width: 767px) {
+        .lodge-canvas-frame {
+          background-image: none !important;
+          background: transparent !important;
+          padding: 0 !important;
+          min-height: 100dvh !important;
+        }
+        .lodge-canvas-frame > header,
+        .lodge-canvas-frame > div.h-4 {
+          display: none !important;
+        }
+        .lodge-canvas-frame > main {
+          margin: 0 !important;
+          padding: 0 16px !important;
+          flex: 1 1 auto;
+          width: 100%;
+          justify-content: center;
+        }
+      }
     </style>
 </head>
 <body class="min-h-screen bg-[#0A0F17] text-slate-100 flex items-center justify-center p-0 font-sans selection:bg-[#F5E498] selection:text-slate-900">

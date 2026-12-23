@@ -1,8 +1,8 @@
 {{-- Mobile-only Splash Screen (<= 767px). Zero impact on desktop (>= 768px). --}}
 <style>
+@property --wf-sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .wf-mob-splash { display: none; }
 @media (max-width: 767px) {
-  @property --wf-sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .wf-mob-splash {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
     position: fixed; inset: 0; z-index: 9999;
@@ -66,8 +66,8 @@
 (function() {
   if (window.innerWidth > 767) return;
   try {
-    if (sessionStorage.getItem('wf-mob-splash') === '1') return;
-    sessionStorage.setItem('wf-mob-splash', '1');
+    if (sessionStorage.getItem('wf-mob-splash-v2') === '1') return;
+    sessionStorage.setItem('wf-mob-splash-v2', '1');
   } catch (e) {}
   var sp = document.getElementById('wfMobSplash');
   if (!sp) return;

@@ -19,8 +19,8 @@
         .wf-desk-hero { display: none !important; }
         .wf-mob-welcome {
           display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
-          min-height: calc(100vh - 64px); width: 100%; max-width: 390px; margin: 0 auto;
-          padding: calc(16px + env(safe-area-inset-top, 0px)) 8px calc(24px + env(safe-area-inset-bottom, 0px));
+          min-height: 100dvh; width: 100%; max-width: 390px; margin: 0 auto;
+          padding: calc(24px + env(safe-area-inset-top, 0px)) 8px calc(28px + env(safe-area-inset-bottom, 0px));
           text-align: left;
         }
         .wf-mob-welcome[hidden] { display: none !important; }
