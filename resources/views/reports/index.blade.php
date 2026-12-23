@@ -580,7 +580,7 @@
     const cell = (v, n) => '<Cell><Data ss:Type="' + (n ? "Number" : "String") + '">' + esc(v) + "</Data></Cell>";
     const body = [HEAD].concat(rows).map((r, i) => "<Row>" + r.map((v, j) => cell(v, i > 0 && (j === 6 || j === 7))).join("") + "</Row>").join("");
     download(sc.name + ".xls", "application/vnd.ms-excel",
-      '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Schedule"><Table>' + body + "</Table></Worksheet></Workbook>");
+      '<' + '?xml version="1.0"?' + '><' + '?mso-application progid="Excel.Sheet"?' + '><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Schedule"><Table>' + body + "</Table></Worksheet></Workbook>");
   }
 
   /* ---------- state ---------- */
