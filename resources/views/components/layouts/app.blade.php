@@ -348,19 +348,6 @@
         
         <!-- Flash Notifications (Frosted Glass Popup Card + Notification Bar Sync) -->
         @if(session('success'))
-            <div id="wfFlashPopup" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,0.55);backdrop-filter:blur(8px);">
-                <div style="width:100%;max-width:400px;padding:30px 26px 26px;border-radius:28px;background:rgba(255,255,255,0.14);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.28);color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
-                    <div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.45);display:grid;place-items:center;color:#fff;">
-                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    </div>
-                    <h3 style="font-size:22px;font-weight:700;margin-bottom:8px;color:#fff;letter-spacing:-0.01em;">Congratulations!</h3>
-                    <p style="font-size:13.5px;color:rgba(255,255,255,0.85);line-height:1.5;margin-bottom:22px;">{{ session('success') }}</p>
-                    <div style="display:flex;justify-content:center;gap:12px;">
-                        <button type="button" onclick="document.getElementById('wfFlashPopup')?.remove()" style="padding:10px 24px;border-radius:999px;border:0;background:#1d8cf8;color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;">Get started</button>
-                        <button type="button" onclick="document.getElementById('wfFlashPopup')?.remove()" style="padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.14);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;">Close</button>
-                    </div>
-                </div>
-            </div>
             <script>
               document.addEventListener('DOMContentLoaded', function() {
                 window.dispatchEvent(new CustomEvent('wf:shift-notif', {
