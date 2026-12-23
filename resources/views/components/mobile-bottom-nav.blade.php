@@ -357,31 +357,27 @@
     };
   });
 
-  // Auto-collapse into logo while scrolling, auto-open when still
+  // Scroll auto-collapse disabled (keep bottom navigation bar visible while scrolling)
   function onScrollActivity() {
     if (open) { open = null; render(); }
-    if (!nav.classList.contains('min')) {
-      setMinimized(true);
-    }
-    clearTimeout(scrollStillTimer);
-    scrollStillTimer = setTimeout(function () {
-      if (!manualMin) setMinimized(false);
-    }, 650);
   }
   window.addEventListener('scroll', onScrollActivity, { passive: true });
-  document.addEventListener('scroll', onScrollActivity, { passive: true, capture: true });
 
   backdrop.onclick = function () { open = null; render(); };
   render();
 
-  // Sync user's uploaded profile picture from wtd-profile storage / API
+  // Sync user's uploaded profile picture from server avatar, wtd-profile storage, API, or live upload event
   (function syncNavAvatar() {
     var avEl = document.getElementById('wf-nav-avatar');
     if (!avEl) return;
     function applyPhoto(src) {
       if (!src || typeof src !== 'string') return;
-      avEl.innerHTML = '<img src="' + src.replace(/"/g, '&quot;') + '" alt="">';
+      avEl.innerHTML = '<img src="' + src.replace(/"/g, '&quot;') + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">';
     }
+    window.addEventListener('wf-avatar-updated', function (ev) {
+      if (ev && ev.detail) applyPhoto(ev.detail);
+    });
+    if (avEl.querySelector('img')) return;
     try {
       var raw = (window.wfUserStorage ? window.wfUserStorage.getItem('wtd-profile') : null) || localStorage.getItem('wtd-profile');
       if (raw) {

@@ -989,11 +989,12 @@
                                     const uploadedImg = uploadJson.img || uploadJson.path;
                                     if (photoPathInput) photoPathInput.value = uploadedImg;
                                     
-                                    // Update dashboard cached profile image too
+                                    // Update dashboard cached profile image and phone bottom nav avatar immediately
                                     try {
                                         let pCache = JSON.parse(localStorage.getItem("wtd-profile") || "{}");
                                         pCache.img = uploadedImg;
                                         localStorage.setItem("wtd-profile", JSON.stringify(pCache));
+                                        window.dispatchEvent(new CustomEvent("wf-avatar-updated", { detail: uploadedImg }));
                                     } catch(e) {}
                                 }
                             }
