@@ -283,6 +283,7 @@
               'brk' => (int)$s->default_break_minutes,
               'on' => (bool)$s->is_active,
               'accent' => $accents[$idx % 3],
+              'color' => $s->color_code ?: '#8b5cf6',
               'hours' => $hours,
               'mins' => $mins,
               'edit_url' => route('shifts.edit', $s),
@@ -388,6 +389,34 @@
         requestAnimationFrame(step);
       }
 
+      var SHIFT_THEMES = {
+        '#8b5cf6': { glow: '#4b3b98', chip: '#8b5cf6', accent: '#a78bfa' },
+        '#3b82f6': { glow: '#0e4d8a', chip: '#1479c9', accent: '#3da2ff' },
+        '#00d2d3': { glow: '#07595b', chip: '#00a8a9', accent: '#00d2d3' },
+        '#0d9488': { glow: '#07595b', chip: '#0d9488', accent: '#2dd4bf' },
+        '#10b981': { glow: '#064e3b', chip: '#059669', accent: '#34d399' },
+        '#f59e0b': { glow: '#78350f', chip: '#d97706', accent: '#fbbf24' },
+        '#ef4444': { glow: '#7f1d1d', chip: '#dc2626', accent: '#f87171' },
+        '#ec4899': { glow: '#701a47', chip: '#db2777', accent: '#f472b6' },
+        '#64748b': { glow: '#334155', chip: '#475569', accent: '#94a3b8' }
+      };
+      function shiftThemeVars(hex) {
+        if (!hex) return '';
+        var clean = String(hex).toLowerCase();
+        var t = SHIFT_THEMES[clean];
+        if (!t) {
+          var c = clean.replace('#', '');
+          if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+          var num = parseInt(c, 16);
+          if (!isNaN(num)) {
+            var r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+            var sh = function(f){ return '#' + [r,g,b].map(function(v){ return Math.min(255, Math.max(0, Math.round(v*f))).toString(16).padStart(2,'0'); }).join(''); };
+            t = { glow: sh(0.38), chip: sh(0.8), accent: hex };
+          }
+        }
+        return t ? ';--glow:' + t.glow + ';--chip:' + t.chip + ';--accent:' + t.accent : '';
+      }
+
       function render() {
         var g = document.getElementById("grid");
         var term = query.trim().toLowerCase();
@@ -398,7 +427,8 @@
         }
         g.innerHTML = shown.map(function (s, i) {
           var nm = netMin(s), net = Math.floor(nm / 60), netRest = nm % 60 ? "<small>" + (nm % 60) + " Min</small>" : "";
-          return '<article class="card' + (s.on ? "" : " off") + (s.on ? " featured" : "") + (s.id === popId ? " pop" : "") + (animateIn ? " enter" : "") + '" style="--i:' + i + '" data-id="' + s.id + '" data-accent="' + s.accent + '">' +
+          var cVars = s.on ? shiftThemeVars(s.color) : '';
+          return '<article class="card' + (s.on ? "" : " off") + (s.on ? " featured" : "") + (s.id === popId ? " pop" : "") + (animateIn ? " enter" : "") + '" style="--i:' + i + cVars + '" data-id="' + s.id + '" data-accent="' + s.accent + '">' +
             deco(s) +
             '<div class="ctrls">' +
               '<button class="remove" type="button" data-act="remove" aria-label="Remove ' + esc(s.name) + '"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M6.5 10h7"/></svg></button>' +
