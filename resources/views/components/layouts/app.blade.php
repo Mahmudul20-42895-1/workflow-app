@@ -1094,5 +1094,26 @@
             color: var(--muted) !important;
         }
     </style>
+    <script>
+        /* Instant Page Prefetch: preloads next internal page on touch/hover for zero-delay navigation */
+        (function () {
+            var prefetched = new Set();
+            function prefetch(el) {
+                var a = el && el.closest ? el.closest('a[href]') : null;
+                if (!a) return;
+                var href = a.href;
+                if (!href || prefetched.has(href) || a.target === '_blank' || a.hasAttribute('download')) return;
+                if (href.indexOf(location.origin) !== 0) return;
+                if (href.indexOf('logout') !== -1 || href.indexOf('#') !== -1) return;
+                prefetched.add(href);
+                var l = document.createElement('link');
+                l.rel = 'prefetch';
+                l.href = href;
+                document.head.appendChild(l);
+            }
+            document.addEventListener('touchstart', function (e) { prefetch(e.target); }, { passive: true });
+            document.addEventListener('mouseover', function (e) { prefetch(e.target); }, { passive: true });
+        })();
+    </script>
 </body>
 </html>
