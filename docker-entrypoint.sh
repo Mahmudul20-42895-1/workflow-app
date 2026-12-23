@@ -14,18 +14,21 @@ Header always add Set-Cookie "workflow_session=; Path=/; Max-Age=0; Expires=Thu,
 EOF
 sed -ri '/<VirtualHost/a \    LimitRequestFieldSize 262140\n    LimitRequestLine 65536\n    LimitRequestFields 200' /etc/apache2/sites-available/000-default.conf
 
-# Use file sessions with a clean cookie name (tiny cookie, 0ms speed, avoids Apache 400 on iPhone Safari)
-export SESSION_DRIVER=file
+# Use database sessions (stored permanently in Neon Postgres, tiny 40-byte cookie, survives Render restarts/spin-downs)
+export SESSION_DRIVER=database
 export SESSION_COOKIE=wf_sid
+export SESSION_SECURE_COOKIE=true
 
 mkdir -p /var/www/html/storage/framework/sessions \
          /var/www/html/storage/framework/views \
          /var/www/html/storage/framework/cache/data \
          /var/www/html/storage/logs
 
-# Ensure APP_KEY is a valid Laravel base64 32-byte key (Render generateValue creates a plain string)
-if [[ -z "${APP_KEY:-}" || "${APP_KEY}" != base64:* ]]; then
-    export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+# Ensure APP_KEY is a valid, DETERMINISTIC Laravel base64 32-byte key (never changes across Render restarts!)
+if [[ -z "${APP_KEY:-}" ]]; then
+    export APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("DB_URL") ?: "workflow-default-key", true));')"
+elif [[ "${APP_KEY}" != base64:* ]]; then
+    export APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("APP_KEY"), true));')"
 fi
 
 php artisan storage:link || true
