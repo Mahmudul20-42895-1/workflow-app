@@ -411,6 +411,11 @@
         }
 
         @media(max-width: 768px) {
+            .settings-toast {
+                bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+                max-width: calc(100vw - 32px);
+                text-align: center;
+            }
             .settings-container { padding: 4px 0 36px !important; }
             .settings-wrap { max-width: 100% !important; padding: 0 !important; }
             .settings-title { font-size: 26px !important; margin-bottom: 14px !important; }
