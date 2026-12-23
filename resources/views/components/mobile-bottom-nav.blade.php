@@ -174,11 +174,12 @@
   .wf-nav button.active b { display: inline; }
   .wf-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .wf-avatar {
-    width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex: none;
-    background: rgba(255,255,255,.2); border: 1px solid var(--edge); color: var(--text);
-    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+    width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none;
+    background: rgba(255,255,255,.2); border: 1.5px solid rgba(255,255,255,.45); color: var(--text);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
   }
-  .wf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wf-nav button.active .wf-avatar { width: 30px; height: 30px; }
+  .wf-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
   .wf-backdrop { position: fixed; z-index: 1000; inset: 0; background: rgba(2,27,77,.15); animation: wf-fade .22s ease-out; }
   .wf-sheet {
     z-index: 1001; bottom: calc(88px + env(safe-area-inset-bottom));
