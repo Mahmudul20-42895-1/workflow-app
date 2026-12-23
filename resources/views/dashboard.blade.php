@@ -2958,6 +2958,29 @@
             const NET = getShiftSecs() || (7 * 3600);
             const ALLOW = BREAK_SECS || 3600;
 
+            function fmtShiftTime12(hm) {
+                const [h, m] = hm.split(':').map(Number);
+                const ap = h >= 12 ? 'PM' : 'AM';
+                const h12 = (h % 12) || 12;
+                return h12 + ':' + String(m).padStart(2, '0') + ' ' + ap;
+            }
+            function fmtShiftRange() {
+                return fmtShiftTime12(START) + ' – ' + fmtShiftTime12(END);
+            }
+            function isWithinShiftWindow(d = new Date()) {
+                const [h1, m1] = START.split(':').map(Number);
+                const [h2, m2] = END.split(':').map(Number);
+                const nowMin = d.getHours() * 60 + d.getMinutes();
+                const startMin = h1 * 60 + m1;
+                const endMin = h2 * 60 + m2;
+                if (startMin === endMin) return true;
+                if (startMin < endMin) {
+                    return nowMin >= startMin && nowMin < endMin;
+                }
+                // Overnight shift (e.g. 20:00 - 06:00)
+                return nowMin >= startMin || nowMin < endMin;
+            }
+
             const now = new Date();
             const CURRENT_YEAR = now.getFullYear();
             const CURRENT_MONTH = now.getMonth();
@@ -3308,6 +3331,10 @@
                             W.run = false;
                             say("Work timer paused");
                         } else {
+                            if (!isWithinShiftWindow()) {
+                                say("Timer only runs during shift (" + fmtShiftRange() + ")");
+                                return;
+                            }
                             wfocus = id;
                             focus = null;
                             W.run = true;
@@ -3320,6 +3347,10 @@
                             W.run = false;
                             say("Timer paused");
                         } else {
+                            if (!isWithinShiftWindow()) {
+                                say("Timer only runs during shift (" + fmtShiftRange() + ")");
+                                return;
+                            }
                             focus = id;
                             wfocus = null;
                             W.run = true;
@@ -3721,6 +3752,10 @@
                 save(); saveW();
                 if (!W.tot || W.rem <= 0) return;
                 if (!W.run) {
+                    if (!isWithinShiftWindow()) {
+                        say("Timer available during shift (" + fmtShiftRange() + ")");
+                        return;
+                    }
                     W.run = true; B.run = false; last = Date.now();
                     say("Work timer running"); notify("Work timer started", "Your shift work timer is now running.");
                     callTimerApi("/api/timer/start", "work");
@@ -3760,6 +3795,14 @@
                 const n = Date.now(), dt = (n - last) / 1000;
                 last = n;
                 if (W.run) {
+                    if (!isWithinShiftWindow()) {
+                        W.run = false; save(); saveW();
+                        say("Shift ended (" + fmtShiftRange() + "). Timer stopped.");
+                        callTimerApi("/api/timer/stop", "work");
+                        notify("Shift ended", "Your shift window ended. Daily work time saved.");
+                        paint();
+                        return;
+                    }
                     const s = Math.min(dt, W.rem);
                     W.rem -= s;
                     W.done += s;
