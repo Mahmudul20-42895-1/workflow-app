@@ -974,29 +974,22 @@
                     submitBtn.disabled = true;
 
                     try {
-                        // (c) if a new blob exists, POST it to upload.php as multipart field "photo"
+                        // (c) if a new blob exists, convert to permanent base64 data URL (stored in Neon DB so it never vanishes on Render)
                         if (pendingPhotoBlob) {
-                            const uploadData = new FormData();
-                            uploadData.append("photo", pendingPhotoBlob, "avatar.jpg");
-
-                            const uploadRes = await fetch("/upload.php", {
-                                method: "POST",
-                                body: uploadData
+                            const dataUrl = await new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => resolve(reader.result);
+                                reader.onerror = reject;
+                                reader.readAsDataURL(pendingPhotoBlob);
                             });
-                            if (uploadRes.ok) {
-                                const uploadJson = await uploadRes.json();
-                                if (uploadJson.img || uploadJson.path) {
-                                    const uploadedImg = uploadJson.img || uploadJson.path;
-                                    if (photoPathInput) photoPathInput.value = uploadedImg;
-                                    
-                                    // Update dashboard cached profile image and phone bottom nav avatar immediately
-                                    try {
-                                        let pCache = JSON.parse(localStorage.getItem("wtd-profile") || "{}");
-                                        pCache.img = uploadedImg;
-                                        localStorage.setItem("wtd-profile", JSON.stringify(pCache));
-                                        window.dispatchEvent(new CustomEvent("wf-avatar-updated", { detail: uploadedImg }));
-                                    } catch(e) {}
-                                }
+                            if (typeof dataUrl === "string" && dataUrl.startsWith("data:image/")) {
+                                if (photoPathInput) photoPathInput.value = dataUrl;
+                                try {
+                                    let pCache = JSON.parse(localStorage.getItem("wtd-profile") || "{}");
+                                    pCache.img = dataUrl;
+                                    localStorage.setItem("wtd-profile", JSON.stringify(pCache));
+                                    window.dispatchEvent(new CustomEvent("wf-avatar-updated", { detail: dataUrl }));
+                                } catch(e) {}
                             }
                             pendingPhotoBlob = null;
                         }

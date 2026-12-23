@@ -82,7 +82,7 @@ class ScheduleSettingsController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'city' => ['nullable', 'string', 'max:255'],
             'timezone' => ['nullable', 'string', 'max:255'],
-            'photo' => ['nullable', 'string', 'max:500'],
+            'photo' => ['nullable', 'string', 'max:2000000'],
         ]);
 
         $fullName = trim($request->name . ' ' . ($request->surname ?? ''));
